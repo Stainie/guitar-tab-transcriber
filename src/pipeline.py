@@ -33,14 +33,17 @@ class TranscriptionPipeline:
     def __init__(self, 
                  mode='multimodal',  # 'audio', 'video', or 'multimodal'
                  audio_weight=0.4,
-                 video_weight=0.6):
+                 video_weight=0.6,
+                 fusion_mode='balanced'):  # 'strict', 'balanced', or 'permissive'
         """
         Args:
             mode: Processing mode
             audio_weight: Weight for audio in fusion
             video_weight: Weight for video in fusion
+            fusion_mode: Confidence threshold mode - 'strict', 'balanced', or 'permissive'
         """
         self.mode = mode
+        self.fusion_mode = fusion_mode
         
         # Phase 1: Audio components
         if mode in ['audio', 'multimodal']:
@@ -59,7 +62,7 @@ class TranscriptionPipeline:
         
         # Phase 3: Fusion components
         if mode == 'multimodal':
-            self.fusion = MultimodalFusion(audio_weight, video_weight)
+            self.fusion = MultimodalFusion(audio_weight, video_weight, mode=fusion_mode)
             self.position_optimizer = PositionOptimizer()
         
         # Tab generation

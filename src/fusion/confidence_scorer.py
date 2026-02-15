@@ -9,22 +9,22 @@ class ConfidenceScorer:
     """Score confidence of audio and video predictions"""
     
     def __init__(self):
-        # Confidence thresholds
-        self.audio_min_confidence = 0.5
-        self.video_min_confidence = 0.6
+        # Confidence thresholds (lower = more permissive)
+        self.audio_min_confidence = 0.3
+        self.video_min_confidence = 0.25
         
         # Weights for different factors
         self.weights = {
             'audio': {
-                'pitch_confidence': 0.4,
-                'onset_clarity': 0.3,
-                'frequency_stability': 0.3
+                'pitch_confidence': 0.5,  # Increased - CREPE confidence is reliable
+                'onset_clarity': 0.25,
+                'frequency_stability': 0.25
             },
             'video': {
-                'hand_detection': 0.3,
-                'finger_mapping': 0.3,
-                'picking_detection': 0.2,
-                'calibration_quality': 0.2
+                'hand_detection': 0.35,   # Increased - if we see hands, trust more
+                'finger_mapping': 0.25,
+                'picking_detection': 0.15,  # Reduced - picking is hard to detect
+                'calibration_quality': 0.25
             }
         }
     
@@ -40,28 +40,29 @@ class ConfidenceScorer:
             Confidence score (0-1)
         """
         scores = []
+        context = context or {}
         
-        # Pitch detection confidence (from CREPE)
-        if 'confidence' in audio_note:
-            pitch_conf = audio_note['confidence']
-            scores.append(pitch_conf * self.weights['audio']['pitch_confidence'])
+        # Pitch detection confidence (from CREPE) - most important factor
+        pitch_conf = audio_note.get('confidence', 0.5)
+        scores.append(pitch_conf * self.weights['audio']['pitch_confidence'])
         
         # Onset clarity (how distinct the note start is)
-        if 'onset_strength' in context:
-            onset_clarity = min(1.0, context['onset_strength'] / 10.0)
-            scores.append(onset_clarity * self.weights['audio']['onset_clarity'])
+        # Default to moderate clarity if not provided
+        onset_strength = context.get('onset_strength', 5.0)
+        onset_clarity = min(1.0, onset_strength / 10.0)
+        scores.append(onset_clarity * self.weights['audio']['onset_clarity'])
         
         # Frequency stability (less variation = more confident)
-        if 'frequency_variance' in context:
-            variance = context['frequency_variance']
-            stability = 1.0 / (1.0 + variance / 10.0)  # Lower variance = higher score
-            scores.append(stability * self.weights['audio']['frequency_stability'])
+        # Default to stable if not provided
+        variance = context.get('frequency_variance', 2.0)
+        stability = 1.0 / (1.0 + variance / 10.0)
+        scores.append(stability * self.weights['audio']['frequency_stability'])
         
-        # Default weights if context missing
-        if not scores:
-            return audio_note.get('confidence', 0.5)
+        total_score = sum(scores)
         
-        return sum(scores)
+        # Ensure we return meaningful scores
+        # Scale up if sum of weights is less than 1
+        return min(1.0, total_score)
     
     def score_video_prediction(self, video_note: Dict, context: Dict) -> float:
         """
@@ -75,32 +76,33 @@ class ConfidenceScorer:
             Confidence score (0-1)
         """
         scores = []
+        context = context or {}
         
-        # Hand detection confidence
-        if 'confidence' in video_note:
-            hand_conf = video_note['confidence']
-            scores.append(hand_conf * self.weights['video']['hand_detection'])
+        # Hand detection confidence - most important
+        hand_conf = video_note.get('confidence', 0.5)
+        scores.append(hand_conf * self.weights['video']['hand_detection'])
         
         # Finger mapping quality (is position unambiguous?)
-        if 'position_clarity' in context:
-            mapping_quality = context['position_clarity']
-            scores.append(mapping_quality * self.weights['video']['finger_mapping'])
+        # Default to moderate clarity if not provided
+        mapping_quality = context.get('position_clarity', 0.6)
+        scores.append(mapping_quality * self.weights['video']['finger_mapping'])
         
         # Picking detection (did we see the string being played?)
-        if 'picking_detected' in context:
-            picking_conf = 1.0 if context['picking_detected'] else 0.3
-            scores.append(picking_conf * self.weights['video']['picking_detection'])
+        # Check both context and video note for picking info
+        picking_in_context = context.get('picking_detected', False)
+        picking_in_note = video_note.get('played', False)
+        picking_detected = picking_in_context or picking_in_note
         
-        # Calibration quality
-        if 'calibration_quality' in context:
-            calib_quality = context['calibration_quality']
-            scores.append(calib_quality * self.weights['video']['calibration_quality'])
+        # Be more generous - even if picking not detected, don't penalize too much
+        picking_conf = 0.8 if picking_detected else 0.4  # Was 1.0 / 0.3
+        scores.append(picking_conf * self.weights['video']['picking_detection'])
         
-        # Default if context missing
-        if not scores:
-            return video_note.get('confidence', 0.6)
+        # Calibration quality - essential for accurate mapping
+        calib_quality = context.get('calibration_quality', 0.7)
+        scores.append(calib_quality * self.weights['video']['calibration_quality'])
         
-        return sum(scores)
+        total_score = sum(scores)
+        return min(1.0, total_score)
     
     def compare_predictions(self, audio_note: Dict, video_note: Dict) -> Dict:
         """

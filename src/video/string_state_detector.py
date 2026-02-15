@@ -295,10 +295,8 @@ class StringStateDetector:
         Returns:
             List of complete note events with string, fret, and timing
         """
-        active_strings = string_activity['active_strings']
-        
-        if not active_strings:
-            return []
+        active_strings = string_activity.get('active_strings', [])
+        picking_detected = string_activity.get('picking_detected', False)
         
         # Create complete note events
         note_events = []
@@ -306,12 +304,13 @@ class StringStateDetector:
         # Map fretting positions to active strings
         fretted_strings = {note['string']: note for note in played_notes}
         
+        # Case 1: Picking was detected - create high-confidence notes for active strings
         for string_idx in active_strings:
             if string_idx in fretted_strings:
                 # String is being fretted
                 note = fretted_strings[string_idx].copy()
                 note['played'] = True
-                note['strumming'] = string_activity['strumming']
+                note['strumming'] = string_activity.get('strumming', False)
                 note_events.append(note)
             else:
                 # Open string being played
@@ -320,9 +319,23 @@ class StringStateDetector:
                     'fret': 0,  # Open string
                     'finger': None,
                     'played': True,
-                    'strumming': string_activity['strumming'],
-                    'confidence': 0.8
+                    'strumming': string_activity.get('strumming', False),
+                    'confidence': 0.7
                 })
+        
+        # Case 2: No picking detected, but we have fretted positions
+        # Include them with lower confidence - finger position alone is useful
+        if not active_strings and played_notes:
+            for note in played_notes:
+                fretted_note = note.copy()
+                # Not explicitly played (no picking detected), but finger is there
+                fretted_note['played'] = False
+                fretted_note['fretted'] = True  # New flag to indicate finger position
+                # Lower confidence since we didn't see picking
+                fretted_note['confidence'] = note.get('confidence', 0.5) * 0.6
+                note_events.append(fretted_note)
+        
+        return note_events
         
         return note_events
     
