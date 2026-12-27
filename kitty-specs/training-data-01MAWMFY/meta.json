@@ -1,0 +1,10 @@
+{
+  "created_at": "2026-12-27T20:53:51.929105+00:00",
+  "friendly_name": "training data",
+  "mission_id": "01MAWMFYN5GDQGJYF4118A2842",
+  "mission_number": null,
+  "mission_slug": "training-data-01MAWMFY",
+  "mission_type": "software-dev",
+  "slug": "training-data-01MAWMFY",
+  "target_branch": "feature/training-data"
+}

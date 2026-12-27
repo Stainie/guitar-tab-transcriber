@@ -1,0 +1,10 @@
+{
+  "created_at": "2026-12-27T20:53:55.919148+00:00",
+  "friendly_name": "audio video fusion",
+  "mission_id": "01MAWMG2HSWZM5K2BP4RJ4F0XK",
+  "mission_number": null,
+  "mission_slug": "audio-video-fusion-01MAWMG2",
+  "mission_type": "software-dev",
+  "slug": "audio-video-fusion-01MAWMG2",
+  "target_branch": "feature/audio-video-fusion"
+}
