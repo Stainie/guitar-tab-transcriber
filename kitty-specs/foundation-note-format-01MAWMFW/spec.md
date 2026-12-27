@@ -1,7 +1,7 @@
 # Foundation: a working command, an instrument profile and one note format
 
 **Mission:** foundation-note-format-01MAWMFW
-**Status:** Spec ready, not planned
+**Status:** Spec agreed 2026-12-27, not planned
 **Created:** 2026-12-27
 **Depends on:** nothing. **Blocks:** every other mission.
 
@@ -45,24 +45,24 @@ a note below the lowest string; silence; an unreadable file; a tuning with the w
 
 | ID | Requirement | Status |
 |---|---|---|
-| FR-001 | One command transcribes a video or audio file and writes the tab as text and the notes as a file in the note format | Proposed |
-| FR-002 | The command takes number of strings (4 to 8), tuning and capo fret; without them it uses six strings, standard tuning, no capo, and says so in the output | Proposed |
-| FR-003 | An instrument profile holds strings, tuning, capo and number of frets; every part that maps between pitch and position gets it as input | Proposed |
-| FR-004 | A note has onset and offset in seconds, pitch, string, fret, confidence and origin (audio, video, both); it may carry alternative positions. String 0 is the lowest-pitched; frets count from the capo | Proposed |
-| FR-005 | A note file holds the profile, the notes, the source file's duration, and the version of the format and of the parts that made it; a check reports every violation with its position | Proposed |
-| FR-006 | The mapper keeps the pitch it is given. Octave correction, if any, is a separate step that is off by default | Proposed |
-| FR-007 | A capability that is missing for an input (no picture, no sound, analysis cut short) is reported in the output, never silent | Proposed |
-| FR-008 | The text tab uses the profile's strings and shows every note; two notes that would land on the same place move apart instead of one disappearing | Proposed |
-| FR-009 | A registry lists every model and dataset in use with source, licence, permitted use and how to get it; it starts with the models used today | Proposed |
+| FR-001 | One command transcribes a video or audio file and writes the tab as text and the notes as a file in the note format | Agreed |
+| FR-002 | The command takes number of strings (4 to 8), tuning and capo fret; without them it uses six strings, standard tuning, no capo, and says so in the output | Agreed |
+| FR-003 | An instrument profile holds strings, tuning, capo and number of frets; every part that maps between pitch and position gets it as input | Agreed |
+| FR-004 | A note has onset and offset in seconds, pitch, string, fret, confidence and origin (audio, video, both); it may carry alternative positions. String 0 is the lowest-pitched; frets count from the capo | Agreed |
+| FR-005 | A note file holds the profile, the notes, the source file's duration, and the version of the format and of the parts that made it; a check reports every violation with its position | Agreed |
+| FR-006 | The mapper keeps the pitch it is given. Octave correction, if any, is a separate step that is off by default | Agreed |
+| FR-007 | A capability that is missing for an input (no picture, no sound, analysis cut short) is reported in the output, never silent | Agreed |
+| FR-008 | The text tab uses the profile's strings and shows every note; two notes that would land on the same place move apart instead of one disappearing | Agreed |
+| FR-009 | A registry lists every model and dataset in use with source, licence, permitted use and how to get it; it starts with the models used today | Agreed |
 
 ### Non-functional
 
 | ID | Requirement | Threshold | Status |
 |---|---|---|---|
-| NFR-001 | The mapper is right for exact pitches | 100% of positions on every supported profile keep their pitch | Proposed |
-| NFR-002 | Tests run without demo clips, network or GPU | whole suite under 60 s on the development machine; also on GitHub Actions | Proposed |
-| NFR-003 | Memory does not grow with the length of the file | peak below 3 GB for a 3-minute video | Proposed |
-| NFR-004 | Installation is repeatable | a fresh clone runs the tests with the documented commands | Proposed |
+| NFR-001 | The mapper is right for exact pitches | 100% of positions on every supported profile keep their pitch | Agreed |
+| NFR-002 | Tests run without demo clips, network or GPU | whole suite under 60 s on the development machine; also on GitHub Actions | Agreed |
+| NFR-003 | Memory does not grow with the length of the file | peak below 3 GB for a 3-minute video | Agreed |
+| NFR-004 | Installation is repeatable | a fresh clone runs the tests with the documented commands | Agreed |
 
 ### Constraints
 
@@ -84,6 +84,11 @@ a note below the lowest string; silence; an unreadable file; a tuning with the w
 - Audio-only is the default until the video part has proven its value: on the demo clip it now adds two wrong notes and
   changes nothing else.
 - Unused dependencies (aubio, music21, scikit-image) go. aubio is GPL-3.0, which matters for the licence choice.
+
+## Local first
+
+Everything here runs on the development machine. No account, no key, no upload. Automatic tests on GitHub are free for a public
+repository and need no secret.
 
 ## Open decisions (owner)
 

@@ -43,6 +43,7 @@ Would a future session go wrong or lose time without it? No: write nothing. Yes:
 | A decision or answer only the owner can give           | `Project/Open questions.md`, as `- [ ]`                  |
 | What was decided and done today, what is open       | `Diary/`                                                       |
 | A trap, a preference, a fact about this project     | Claude memory: one fact per file                               |
+| An outside service: state, cost, 1Password item     | `Project/Services and accounts.md`, never a value or e-mail address |
 | A change of goal or scope                           | `Project/Vision.md`, after the owner agreed                       |
 
 Then link it: a new diary entry, mission, report or memory gets its `[[name]]` in the matching note in `Topics/`

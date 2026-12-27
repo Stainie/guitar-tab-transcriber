@@ -1,7 +1,7 @@
 # Training data: lawful, stored safely, with strings and frets
 
 **Mission:** training-data-01MAWMFY
-**Status:** Spec ready, not planned
+**Status:** Spec agreed 2026-12-27, not planned
 **Created:** 2026-12-27
 **Depends on:** foundation-note-format-01MAWMFW. **Runs beside:** accuracy-benchmark, tab-player-overlay.
 **Blocks:** guitar-audio-model (partly), fretboard-hand-tracking, audio-video-fusion.
@@ -34,30 +34,31 @@ video, portrait and landscape; poor light; capo; a dataset whose pages state dif
 
 | ID | Requirement | Status |
 |---|---|---|
-| FR-001 | Every source has a registry entry before use: origin, licence with a link and the date it was read, what it allows (training, released weights, commercial use), credit line, how to get it | Proposed |
-| FR-002 | Sources are in one of two groups, and tools enforce it: **release** (may train published weights) and **research only** (experiments and comparison; never in published weights) | Proposed |
-| FR-003 | Read Guitar-TECHS into the project's note format, next to GuitarSet from the benchmark mission | Proposed |
-| FR-004 | A recording guide: what to play (open position, up the neck, chords, capo, one alternative tuning), how to place the phone, a click track, a consent form | Proposed |
-| FR-005 | From a known tab and a take, make time-aligned notes, and mark takes whose sound contradicts the tab | Proposed |
-| FR-006 | Frame marks for the fretboard (corners, visible frets, nut side) and fingertips, with a small tool or an existing free one | Proposed |
-| FR-007 | The collection has versions; a training job names the version it used | Proposed |
-| FR-008 | Splits are by player; no player is in two splits | Proposed |
-| FR-009 | One command puts a version on private cloud storage and gets it back, and checks that it is complete | Proposed |
+| FR-001 | Every source has a registry entry before use: origin, licence with a link and the date it was read, what it allows (training, released weights, commercial use), credit line, how to get it | Agreed |
+| FR-002 | Sources are in one of two groups, and tools enforce it: **release** (may train published weights) and **research only** (experiments and comparison; never in published weights) | Agreed |
+| FR-003 | Read Guitar-TECHS into the project's note format, next to GuitarSet from the benchmark mission | Agreed |
+| FR-004 | A recording guide: what to play (open position, up the neck, chords, capo, one alternative tuning), how to place the phone, a click track, a consent form | Agreed |
+| FR-005 | From a known tab and a take, make time-aligned notes, and mark takes whose sound contradicts the tab | Agreed |
+| FR-006 | Frame marks for the fretboard (corners, visible frets, nut side) and fingertips, with a small tool or an existing free one | Agreed |
+| FR-007 | The collection has versions; a training job names the version it used | Agreed |
+| FR-008 | Splits are by player; no player is in two splits | Agreed |
+| FR-009 | One command copies a version to a second place, gets it back, and checks that it is complete. The second place is an external drive at first and private cloud storage after gate A | Agreed |
+| FR-010 | A recording is in two places before the original is removed from the phone | Agreed |
 
 ### Non-functional
 
 | ID | Requirement | Threshold | Status |
 |---|---|---|---|
-| NFR-001 | Own collection, first version | at least 60 takes, 30 minutes, 3 players, 3 guitars, both headstock sides; one player for testing only | Proposed |
-| NFR-002 | Aligned labels are right | a hand check of 100 notes finds at least 98 with the right string and fret and an onset within 50 ms | Proposed |
-| NFR-003 | Frame marks, first version | at least 1,500 frames from at least 40 different videos | Proposed |
-| NFR-004 | Storage cost | 0 per month up to 100 GB | Proposed |
+| NFR-001 | Own collection, first version | at least 60 takes, 30 minutes, 3 players, 3 guitars, both headstock sides; one player for testing only | Agreed |
+| NFR-002 | Aligned labels are right | a hand check of 100 notes finds at least 98 with the right string and fret and an onset within 50 ms | Agreed |
+| NFR-003 | Frame marks, first version | at least 1,500 frames from at least 40 different videos | Agreed |
+| NFR-004 | Storage cost | 0 per month up to 100 GB | Agreed |
 
 ### Constraints
 
 | ID | Constraint | Status |
 |---|---|---|
-| C-001 | No downloading from YouTube or other sites whose terms forbid it | Fixed unless the owner decides otherwise |
+| C-001 | No downloading from YouTube or other sites whose terms forbid it | Fixed, agreed 2026-12-27 |
 | C-002 | Recordings show identifiable people: written consent, private storage, deletion on request, no names in the repository | Fixed |
 | C-003 | A licence is read at its source, not taken from a summary, before the entry says "release" | Fixed |
 
@@ -69,14 +70,24 @@ video, portrait and landscape; poor light; capo; a dataset whose pages state dif
 
 ## For the planner
 
-- Release group, licence reported as CC BY 4.0: [GuitarSet](https://zenodo.org/records/3371780) (3 h acoustic, string and fret),
+- Release group, CC BY 4.0, read at the source on 2026-12-27: [GuitarSet](https://zenodo.org/records/3371780) (3 h acoustic, string and fret),
   [Guitar-TECHS](https://zenodo.org/records/14963133) (5 h electric, labels per string, up to 100 ms misaligned).
-- Research only: [GuiFiR](https://github.com/kmu-ee-ailab/guifir_dataset) (1,030 clips of 10 s with **video**, fret per string and capo),
+- Research only: [GuiFiR](https://github.com/kmu-ee-ailab/guifir_dataset) (1,030 clips of 10 s with **video**, fret per string and capo;
+  its [terms](https://github.com/kmu-ee-ailab/guifir_dataset/blob/main/DATASET_TERMS.md) exclude commercial products, services and training
+  pipelines without permission, and don't cover the rights to the source videos),
   [GOAT](https://zenodo.org/records/15690894) (on request),
   [SynthTab](https://github.com/yongyizang/SynthTab), [GAPS](https://zenodo.org/records/17152440), [IDMT-SMT-Guitar](https://zenodo.org/records/7544110).
 - No licence found, so not at all: EGDB. Unclear rights: DadaGP and collections of tabs.
 - Storage: private Hugging Face repositories are free to 100 GB, 1 TB costs $9 a month. The next cheapest is Backblaze B2, about $7 per TB.
   Kaggle and Modal can read both.
+
+## Local first
+
+- The open sources are small: 0.7 GB of GuitarSet and 4.1 GB of Guitar-TECHS are needed. Phone recordings of 30 minutes add 3 to 6 GB.
+  All of it fits on the development machine.
+- Aligning takes and marking frames happen locally, with free tools that upload nothing.
+- **Gate A, private storage in the cloud:** the first own recordings exist, because those can't be made again, or a training job elsewhere
+  needs the data. Until then there is no account. See [gates](../README.md#services-and-gates).
 
 ## Assumptions
 
@@ -86,9 +97,13 @@ video, portrait and landscape; poor light; capo; a dataset whose pages state dif
 
 - **Where is the existing "learning database", and where does it come from?** On this machine there are three clips, about 20
   seconds. Default: it counts as research only until its origin is known.
-- **Who plays?** The first version needs three players for about an hour each. Default: the owner first, then two others.
-- **Scraping.** Default: no, for the reason in C-001. What is lost: volume. What replaces it: a few consenting players, and
-  later, opt-in uploads by users.
+- **Who plays?** The way of recording is agreed; the people aren't known yet. Three players for about an hour each. Default: the owner
+  first, then two others.
+
+## Decided
+
+- **No scraping** (2026-12-27). What is lost: volume. What replaces it: a few consenting players who play a known tab, and later, opt-in
+  uploads by users.
 
 ## Out of scope
 

@@ -28,6 +28,9 @@ delete the clone.
 4. Commit the planning files, then `spec-kitty agent mission finalize-tasks` (this one writes `lanes.json`; `agent tasks
    finalize-tasks` doesn't).
 
+**Local first:** plan the work so that everything before a gate is finished and useful without an outside service. Reached a gate? The
+skill `tab-experiment` says what to tell the owner. Go on with the packages that don't need it.
+
 ## Per work package
 
 ```text
