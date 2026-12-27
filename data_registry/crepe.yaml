@@ -1,0 +1,27 @@
+name: crepe
+kind: model
+used_for: Hears the pitch in the sound, one note at a time. The program runs the tiny size.
+version: "0.0.13"
+origin: https://github.com/marl/crepe
+licence: MIT
+licence_url: https://github.com/marl/crepe/blob/master/LICENSE
+read_on: 2026-12-27
+allows:
+  use: "yes"
+  training: "yes"
+  published_weights: "unknown"
+  commercial_use: "unknown"
+credit: >-
+  Jong Wook Kim, Justin Salamon, Peter Li, Juan Pablo Bello: "CREPE: A Convolutional Representation for Pitch
+  Estimation", ICASSP 2018.
+how_to_get: >-
+  pip install -r requirements.txt. While it is built, the package downloads its weights from
+  https://github.com/marl/crepe/raw/models/model-tiny.h5.bz2 (and the other sizes).
+files:
+  - path: crepe/model-tiny.h5
+    sha256: 409254d6a537cc432061112b7ec5f6fd283658f108fc2abc24db9c25858b42df
+remarks: >-
+  The MIT licence is that of the repository, whose README says nothing apart about the weights. It names the training
+  data: MIR-1K, Bach10, RWC-Synth, MedleyDB, MDB-STEM-Synth and NSynth. Part of them is for non-commercial use only:
+  MDB-STEM-Synth is CC BY-NC 4.0 (https://zenodo.org/records/1481172). What that means for the weights is not settled,
+  hence the unknowns. The package also installs four larger sizes, which the program doesn't load.

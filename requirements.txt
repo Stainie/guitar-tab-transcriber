@@ -1,14 +1,12 @@
+# What main.py needs to run. The exact versions of everything they bring along are in constraints.txt.
+# Python 3.10, and ffmpeg on the PATH.
+-c constraints.txt
+
+numpy==1.26.4
 librosa==0.10.1
 crepe==0.0.13
-aubio==0.4.9
-music21==9.1.0
-numpy>=1.24.0
-scipy>=1.10.0
-pydub>=0.25.1
-opencv-python>=4.8.0
-matplotlib>=3.7.0
-pytest>=7.4.0
-tensorflow>=2.10.0,<2.16.0
-mediapipe>=0.10.0
-Pillow>=10.0.0
-scikit-image>=0.21.0
+tensorflow==2.15.1  # crepe runs on it, but doesn't ask for it
+resampy==0.2.2
+opencv-python==4.11.0.86
+mediapipe==0.10.21
+setuptools<81  # librosa and crepe import pkg_resources, which newer setuptools no longer has

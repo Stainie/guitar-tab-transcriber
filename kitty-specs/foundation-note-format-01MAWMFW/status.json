@@ -1,0 +1,56 @@
+{
+  "event_count": 45,
+  "last_event_id": "01MAWYF08TXA6FMNEQRE7CDTCM",
+  "materialized_at": "2026-12-27T23:48:06.554563+00:00",
+  "mission_number": "1",
+  "mission_slug": "foundation-note-format-01MAWMFW",
+  "mission_type": "software-dev",
+  "summary": {
+    "approved": 0,
+    "blocked": 0,
+    "canceled": 0,
+    "claimed": 0,
+    "done": 5,
+    "for_review": 0,
+    "in_progress": 0,
+    "in_review": 0,
+    "planned": 0
+  },
+  "work_packages": {
+    "WP01": {
+      "actor": "user",
+      "force_count": 3,
+      "lane": "done",
+      "last_event_id": "01MAWYES12T55H52QADB2SZM75",
+      "last_transition_at": "2026-12-27T23:47:59.138451+00:00"
+    },
+    "WP02": {
+      "actor": "user",
+      "force_count": 2,
+      "lane": "done",
+      "last_event_id": "01MAWYETTWDNGYX5T0EYWE7GEW",
+      "last_transition_at": "2026-12-27T23:48:00.988728+00:00"
+    },
+    "WP03": {
+      "actor": "user",
+      "force_count": 3,
+      "lane": "done",
+      "last_event_id": "01MAWYEWN7868QSS1TEDFQYSH4",
+      "last_transition_at": "2026-12-27T23:48:02.855496+00:00"
+    },
+    "WP04": {
+      "actor": "user",
+      "force_count": 2,
+      "lane": "done",
+      "last_event_id": "01MAWYEYE2PD90VQ0Q4DJVFDY1",
+      "last_transition_at": "2026-12-27T23:48:04.674122+00:00"
+    },
+    "WP05": {
+      "actor": "user",
+      "force_count": 2,
+      "lane": "done",
+      "last_event_id": "01MAWYF08TXA6FMNEQRE7CDTCM",
+      "last_transition_at": "2026-12-27T23:48:06.554563+00:00"
+    }
+  }
+}

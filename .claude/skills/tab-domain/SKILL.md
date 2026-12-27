@@ -15,7 +15,7 @@ user-invocable: false
 ## Notation
 
 - **String index in code: 0 is the lowest-pitched string** (thickest, low E on a standard guitar), counting up to
-  the highest. `config/guitar_config.py` already orders the tuning this way. People count the other way: string 1
+  the highest. `src/notes/instrument.py` orders tunings this way. People count the other way: string 1
   is the highest. Convert only when showing something to a person, and draw the highest string on top.
 - **Number of strings, tuning and capo are input, never constants.** No `6`, no `range(6)`, no
   `['e','B','G','D','A','E']` in code that handles notes. Supported: 4 to 8 strings, any tuning.

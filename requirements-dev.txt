@@ -1,0 +1,8 @@
+# What the tests import, and no more: they load no TensorFlow, MediaPipe or crepe. ffmpeg must be on the PATH.
+# The heavy tests (pytest -m heavy) need requirements.txt as well.
+-c constraints.txt
+
+numpy==1.26.4
+opencv-python-headless==4.11.0.86
+pytest==8.4.2
+PyYAML==6.0.3

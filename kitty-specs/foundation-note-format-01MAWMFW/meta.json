@@ -2,9 +2,11 @@
   "created_at": "2026-12-27T20:53:49.930873+00:00",
   "friendly_name": "foundation note format",
   "mission_id": "01MAWMFWPPTPFKFJYJ6JFXGMXF",
-  "mission_number": null,
+  "mission_number": 1,
   "mission_slug": "foundation-note-format-01MAWMFW",
   "mission_type": "software-dev",
   "slug": "foundation-note-format-01MAWMFW",
-  "target_branch": "feature/foundation-note-format"
+  "target_branch": "feature/foundation-note-format",
+  "vcs": "git",
+  "vcs_locked_at": "2026-12-27T22:03:23.947273+00:00"
 }

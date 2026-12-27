@@ -53,8 +53,10 @@ jobs:
         with:
           persist-credentials: false
       - run: pipx install "uv==$UV_VERSION"
+      - name: ffmpeg, if the runner has none
+        run: command -v ffmpeg ffprobe || (sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg)
       # Only what the light tests import: an answer within a minute, and proof that they stay light.
-      - run: uv venv --python 3.10 && uv pip install numpy pytest -c constraints.txt
+      - run: uv venv --python 3.10 && uv pip install -r requirements-dev.txt
       - run: .venv/bin/python -m pytest -q
 
   pipeline:
@@ -66,8 +68,12 @@ jobs:
         with:
           persist-credentials: false
       - run: pipx install "uv==$UV_VERSION"
+      - name: ffmpeg, if the runner has none
+        run: command -v ffmpeg ffprobe || (sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg)
       - name: Install everything from scratch
-        run: uv venv --python 3.10 && uv pip install -r requirements.txt -c constraints.txt
+        run: uv venv --python 3.10 && uv pip install -r requirements.txt
       - name: The command starts
         run: .venv/bin/python main.py --help
+      # pytest collects every test file, so it needs what they import too.
+      - run: uv pip install -r requirements-dev.txt
       - run: .venv/bin/python -m pytest -q -m heavy

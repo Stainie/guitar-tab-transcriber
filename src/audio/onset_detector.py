@@ -2,7 +2,6 @@
 Onset detection using librosa
 """
 import numpy as np
-import librosa
 
 
 class OnsetDetector:
@@ -22,6 +21,8 @@ class OnsetDetector:
         Returns:
             Array of onset times in seconds
         """
+        import librosa  # here: it is slow to import, and --help needs none of it
+
         # Compute onset strength envelope
         onset_env = librosa.onset.onset_strength(y=audio, sr=sample_rate)
         

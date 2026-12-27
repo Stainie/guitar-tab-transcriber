@@ -1,7 +1,6 @@
 # Settings for the development tools. The program itself is not a package; its dependencies are in requirements.txt.
 
 [tool.pytest.ini_options]
-# The test_*.py files in the root are scripts for one demo clip, not tests.
 testpaths = ["tests"]
 pythonpath = ["."]
 # Heavy tests only when asked for: python -m pytest -m heavy

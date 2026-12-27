@@ -12,20 +12,21 @@ from config.guitar_config import (
     FRETBOARD_ASPECT_RATIO_MAX,
     STRING_DETECTION_SENSITIVITY,
     STRING_MIN_LENGTH_RATIO,
-    CALIBRATION_FRAMES_REQUIRED,
-    CALIBRATION_CONSISTENCY_THRESHOLD,
-    NUM_STRINGS
+    CALIBRATION_FRAMES_REQUIRED
 )
+from src.video.labels import string_labels
 
 
 class FretboardDetector:
     """Detect and track guitar fretboard in video"""
     
-    def __init__(self, enable_calibration=True):
+    def __init__(self, profile, enable_calibration=True):
         """
         Args:
+            profile: The instrument, an InstrumentProfile
             enable_calibration: Whether to use multi-frame calibration
         """
+        self.profile = profile
         self.enable_calibration = enable_calibration
         self.is_calibrated = False
         
@@ -192,7 +193,6 @@ class FretboardDetector:
             if max_variance < threshold:
                 self.calibrated_region = avg_bbox
                 self.is_calibrated = True
-                print(f"  ✓ Fretboard calibrated: {avg_bbox}")
     
     def _use_calibrated_region(self, frame: np.ndarray) -> dict:
         """Use the calibrated region with minor adjustments"""
@@ -216,7 +216,7 @@ class FretboardDetector:
             fretboard_info: Fretboard detection info
             
         Returns:
-            List of string lines as (x1, y1, x2, y2) or None
+            List of string lines as (x1, y1, x2, y2), string 0 (the top one) first, or None
         """
         if not fretboard_info:
             return None
@@ -297,11 +297,11 @@ class FretboardDetector:
             avg_line = self._average_lines(current_cluster)
             strings.append(avg_line)
         
-        # Keep only the best NUM_STRINGS candidates
-        if len(strings) > NUM_STRINGS:
+        # Keep only the best candidates, one per string
+        if len(strings) > self.profile.strings:
             # Sort by length and keep longest
             strings.sort(key=lambda l: np.sqrt((l[2]-l[0])**2 + (l[3]-l[1])**2), reverse=True)
-            strings = strings[:NUM_STRINGS]
+            strings = strings[:self.profile.strings]
         
         # Sort by y-position (top to bottom)
         strings.sort(key=lambda l: (l[1] + l[3]) / 2)
@@ -354,7 +354,7 @@ class FretboardDetector:
         annotated_frame = frame.copy()
         
         if strings:
-            string_names = ['e', 'B', 'G', 'D', 'A', 'E']  # High to low
+            labels = string_labels(self.profile)
             
             for i, string_line in enumerate(strings):
                 x1, y1, x2, y2 = string_line
@@ -363,8 +363,8 @@ class FretboardDetector:
                 cv2.line(annotated_frame, (x1, y1), (x2, y2), (0, 255, 255), 2)
                 
                 # Add string label
-                if i < len(string_names):
-                    label = string_names[i]
+                if i < len(labels):
+                    label = labels[i]
                     cv2.putText(
                         annotated_frame,
                         label,

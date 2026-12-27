@@ -205,6 +205,11 @@ def load_notes_from_json(filepath: str) -> List[Dict]:
     with open(filepath) as f:
         data = json.load(f)
     
+    # This script looks for 'time', which a note file doesn't have: it would call every note right
+    if isinstance(data, dict) and data.get('format') == 'guitar-tab-notes':
+        sys.exit(f"{filepath}: this script can't compare note files (docs/note-format.md). "
+                 "The benchmark that will is mission 2, accuracy-benchmark.")
+    
     # Handle different JSON formats
     if 'sample_notes' in data:
         return data['sample_notes']

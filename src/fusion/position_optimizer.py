@@ -1,75 +1,21 @@
 """
 Advanced position selection for playability - Phase 3.4
 """
-from typing import List, Dict, Optional, Tuple
+from typing import List, Dict, Optional
 import numpy as np
-from config.guitar_config import STANDARD_TUNING, NUM_STRINGS
 
 
 class PositionOptimizer:
     """Optimize note positions for playability"""
     
-    def __init__(self):
+    def __init__(self, profile):
+        self.profile = profile
         self.max_fret_stretch = 4  # Maximum comfortable fret span
         self.max_string_jump = 3   # Maximum comfortable string jump
-        
-        # Build frequency reference
-        self._build_frequency_map()
     
-    def _build_frequency_map(self):
-        """Build mapping from string/fret to frequency"""
-        note_offsets = {
-            'C': -9, 'C#': -8, 'D': -7, 'D#': -6,
-            'E': -5, 'F': -4, 'F#': -3, 'G': -2,
-            'G#': -1, 'A': 0, 'A#': 1, 'B': 2
-        }
-        a4_freq = 440.0
-        
-        self.string_open_freqs = []
-        for note, octave in STANDARD_TUNING:
-            semitones = note_offsets[note] + (octave - 4) * 12
-            freq = a4_freq * (2 ** (semitones / 12))
-            self.string_open_freqs.append(freq)
-    
-    def get_frequency_for_position(self, string: int, fret: int) -> float:
-        """Get expected frequency for a string/fret position"""
-        if string >= len(self.string_open_freqs):
-            return 0
-        return self.string_open_freqs[string] * (2 ** (fret / 12))
-    
-    def get_positions_for_frequency(self, frequency: float, tolerance_cents: float = 50) -> List[Dict]:
-        """Get all possible positions that produce a given frequency"""
-        positions = []
-        
-        for string in range(NUM_STRINGS):
-            open_freq = self.string_open_freqs[string]
-            
-            # Calculate what fret would produce this frequency
-            if open_freq <= 0 or frequency <= 0:
-                continue
-            
-            ratio = frequency / open_freq
-            if ratio <= 0:
-                continue
-                
-            fret = 12 * np.log2(ratio)
-            
-            # Round to nearest fret and check if it's close enough
-            rounded_fret = round(fret)
-            
-            if 0 <= rounded_fret <= 22:
-                actual_freq = open_freq * (2 ** (rounded_fret / 12))
-                cents_diff = abs(1200 * np.log2(frequency / actual_freq))
-                
-                if cents_diff <= tolerance_cents:
-                    positions.append({
-                        'string': string,
-                        'fret': rounded_fret,
-                        'frequency': actual_freq,
-                        'cents_error': cents_diff
-                    })
-        
-        return positions
+    def get_positions_for_pitch(self, pitch: int) -> List[Dict]:
+        """Get all possible positions that produce a given pitch"""
+        return [{'string': position.string, 'fret': position.fret} for position in self.profile.positions(pitch)]
     
     def optimize_positions(self, notes: List[Dict]) -> List[Dict]:
         """
@@ -131,24 +77,21 @@ class PositionOptimizer:
             return notes
         
         # Analyze current mapping
-        string_counts = {i: 0 for i in range(6)}
+        low_string_count = 0
         high_fret_count = 0
         
         for note in notes:
-            string_counts[note.get('string', 0)] += 1
+            if note.get('string', 0) <= 1:
+                low_string_count += 1
             if note.get('fret', 0) >= 5:
                 high_fret_count += 1
         
         # Check if we have suspicious pattern: mostly low strings, many high frets
-        low_string_ratio = (string_counts[0] + string_counts[1]) / len(notes) if notes else 0
+        low_string_ratio = low_string_count / len(notes) if notes else 0
         high_fret_ratio = high_fret_count / len(notes) if notes else 0
         
         # If > 70% on strings 0-1 AND > 50% with frets >= 5, likely octave error
         if low_string_ratio > 0.7 and high_fret_ratio > 0.5:
-            print(f"[PositionOptimizer] Detected likely octave error pattern "
-                  f"(low_string: {low_string_ratio:.1%}, high_fret: {high_fret_ratio:.1%})")
-            print(f"[PositionOptimizer] Attempting octave correction...")
-            
             corrected_notes = []
             for note in notes:
                 corrected = self._try_octave_correction(note)
@@ -164,20 +107,13 @@ class PositionOptimizer:
         """
         string = note.get('string', 0)
         fret = note.get('fret', 0)
-        frequency = note.get('frequency', 0)
         
         # Only try to correct notes on low strings with high frets
         if string > 1 or fret < 3:
             return note
         
-        # Get frequency and find alternative positions
-        current_freq = self.get_frequency_for_position(string, fret)
-        
-        # Try the frequency one octave up (which might be the correct interpretation)
-        target_freq = current_freq  # The current position's frequency is correct
-        
-        # Find all positions that produce this frequency
-        alternatives = self.get_positions_for_frequency(target_freq)
+        # Find all positions that sound the same
+        alternatives = self.get_positions_for_pitch(self.profile.pitch_at(string, fret))
         
         # Prefer positions on higher strings with lower frets
         best_alternative = None
@@ -191,10 +127,10 @@ class PositionOptimizer:
             if alt_string == string and alt_fret == fret:
                 continue
             
-            # Score: prefer high strings (4, 5) and low frets (0-3)
-            score = alt_fret * 2 + (5 - alt_string) * 3
+            # Score: prefer high strings and low frets (0-3)
+            score = alt_fret * 2 + (self.profile.strings - 1 - alt_string) * 3
             
-            if alt_fret <= 3 and alt_string >= 3:
+            if alt_fret <= 3 and alt_string >= self.profile.strings // 2:
                 # Ideal: high string, low fret
                 score -= 10
             
@@ -219,7 +155,6 @@ class PositionOptimizer:
         """Optimize a single note's position"""
         current_string = note.get('string')
         current_fret = note.get('fret')
-        frequency = note.get('frequency', 0)
         
         # If we have video position as alternative, consider it
         if 'video_position' in note:
@@ -243,13 +178,14 @@ class PositionOptimizer:
                     note = note.copy()
                     note['string'] = video_pos['string']
                     note['fret'] = video_pos['fret']
+                    note['source'] = 'position_from_video'
                     note['position_optimized'] = True
                     return note
         
         # If in open position mode and note is on low string with high fret,
         # try to find alternative position
-        if prefer_open and current_string <= 1 and current_fret >= 5:
-            alternatives = self.get_positions_for_frequency(frequency)
+        if 'pitch' in note and prefer_open and current_string <= 1 and current_fret >= 5:
+            alternatives = self.get_positions_for_pitch(note['pitch'])
             
             best_alt = None
             best_alt_score = float('inf')
@@ -257,7 +193,7 @@ class PositionOptimizer:
             for alt in alternatives:
                 # Prefer higher strings with lower frets
                 if alt['string'] > current_string and alt['fret'] < current_fret:
-                    score = alt['fret'] + (5 - alt['string']) * 2
+                    score = alt['fret'] + (self.profile.strings - 1 - alt['string']) * 2
                     if score < best_alt_score:
                         best_alt_score = score
                         best_alt = alt
@@ -296,69 +232,3 @@ class PositionOptimizer:
             score += 15
         
         return max(0, score)
-    
-    def group_into_chords(self, notes: List[Dict], time_window: float = 0.05) -> List[Dict]:
-        """
-        Group notes that occur simultaneously into chords
-        
-        Args:
-            notes: List of notes
-            time_window: Time window for grouping (seconds)
-            
-        Returns:
-            List of note events (single notes or chords)
-        """
-        if not notes:
-            return []
-        
-        # Sort by time
-        sorted_notes = sorted(notes, key=lambda n: n.get('time', 0))
-        
-        grouped_events = []
-        current_group = [sorted_notes[0]]
-        current_time = sorted_notes[0].get('time', 0)
-        
-        for note in sorted_notes[1:]:
-            note_time = note.get('time', 0)
-            
-            # If within time window, add to current group
-            if abs(note_time - current_time) < time_window:
-                current_group.append(note)
-            else:
-                # Finalize current group
-                if len(current_group) > 1:
-                    # It's a chord
-                    grouped_events.append({
-                        'type': 'chord',
-                        'notes': current_group,
-                        'time': current_time,
-                        'num_notes': len(current_group)
-                    })
-                else:
-                    # Single note
-                    grouped_events.append({
-                        'type': 'note',
-                        'note': current_group[0],
-                        'time': current_time
-                    })
-                
-                # Start new group
-                current_group = [note]
-                current_time = note_time
-        
-        # Don't forget last group
-        if len(current_group) > 1:
-            grouped_events.append({
-                'type': 'chord',
-                'notes': current_group,
-                'time': current_time,
-                'num_notes': len(current_group)
-            })
-        elif current_group:
-            grouped_events.append({
-                'type': 'note',
-                'note': current_group[0],
-                'time': current_time
-            })
-        
-        return grouped_events
