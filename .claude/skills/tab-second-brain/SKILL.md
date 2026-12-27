@@ -51,6 +51,18 @@ Then link it: a new diary entry, mission, report or memory gets its `[[name]]` i
 
 Never write secrets, or copy repository files into the vault.
 
+## Google Drive
+
+The vault comes first; Drive has a backup and a readable copy of four `Project/` documents. Links and how: `Project/Google Drive.md` in the vault.
+At the end of a session that changed the vault:
+
+1. `brain.sh backup <scratch folder>`, then upload the zip to the Drive folder `Backups` with the Google Drive connector: `base64Content` takes the
+   printed reference, `contentMimeType` is `application/zip`. Keep the ten newest; ask before you trash older ones.
+2. One of the four documents changed? Make the same change **in the existing Google Doc** with the Google Docs connector, so that its link stays.
+   Never upload a second copy.
+
+No connector in this session? Say so, and leave it to the next one. Never share anything there.
+
 ## Diary entry
 
 `Diary/YYYY-MM-DD-<slug>.md`. A second session on one day extends the file with `## Addendum HH:MM`. Read the newest

@@ -1,7 +1,7 @@
 # Guitar tab transcriber
 
 Turns a video of someone playing guitar into tablature that runs along with that video. It listens **and** looks: the sound
-says which notes, the hand says where on the neck. Free for users. This repository is **public**.
+says which notes, the hand says where on the neck. Free for users. This repository is **public**, under AGPL-3.0.
 
 **Now:** working towards a proof of concept on one computer: video in, plus number of strings, tuning and capo; the same video
 with its tab out. No website, accounts or editor yet. What gets built and in which order: [`kitty-specs/README.md`](kitty-specs/README.md).
@@ -40,7 +40,8 @@ $H venv/bin/python test_fusion_phase3.py data/input/<clip>.mp4       # the pipel
 - **Second brain:** an Obsidian vault next to the repository (`../guitar-tab-second-brain`) holds the vision, diary, research and open
   questions. Look there at the start of a subject; record at the end what a future session would miss. Skill `tab-second-brain`.
 - Specs, plans and work packages are in `kitty-specs/`, made with Spec Kitty 3.1.9.
-- Commit, push and open PRs when the owner asks. Merging to `main` is up to the owner.
+- Commit, push and open PRs when the owner asks. Merging to `main` is up to the owner. After a merge, delete the merged branch, here and on
+  GitHub, once you have checked that nothing exists only there.
 
 ## Rules that are easy to break
 

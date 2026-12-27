@@ -38,7 +38,7 @@ fingerings for one phrase; a different number of strings in reference and result
 | FR-005 | Split the errors into missed, invented, octave, other pitch and wrong string; separate solo and chord pieces | Agreed |
 | FR-006 | Measure these baselines: the current code, Basic Pitch, and the high-resolution guitar checkpoint of Riley et al., the last two with a simple position search | Agreed |
 | FR-007 | Store each run with method, version, split, settings and scores, so that a table of all runs can be made at any time | Agreed |
-| FR-008 | Measure video and fused results on the project's own audio + video test set as soon as it exists, with the same command | Agreed |
+| FR-008 | Measure video and fused results on the video test group of training-data as soon as it exists, with the same command | Agreed |
 | FR-009 | Test material for a capo, drop and open tunings, bass and 7 or 8 strings, made from pitch-shifted or synthetic sound, reported apart from real recordings | Agreed |
 | FR-010 | A results page in the repository with every measured method, the weak results included, that anybody can reproduce | Agreed |
 

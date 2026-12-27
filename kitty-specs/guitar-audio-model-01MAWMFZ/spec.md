@@ -62,7 +62,7 @@ onset); bends and vibrato (one note, not several); palm mutes; the same pitch on
 
 - SC-1: the ready-made model with the phrase-wise position choice beats the current code on every metric of the benchmark.
 - SC-2: the own model beats the ready-made one in tablature F1, or the mission reports why not and the ready-made one stays.
-- SC-3: on the project's own recordings, a strummed open chord shows at least four of its strings correctly in 8 of 10 cases.
+- SC-3: on the video test group of training-data, a strummed open chord shows at least four of its strings correctly in 8 of 10 cases.
 
 ## For the planner
 
@@ -70,7 +70,8 @@ onset); bends and vibrato (one note, not several); palm mutes; the same pitch on
   published score, (3) string output, (4) other tunings through pitch-shifted and synthetic data.
 - Candidates for step 1: the guitar checkpoint of [Riley et al.](https://huggingface.co/xavriley/midi-transcription-models) (MIT tag, about 95 MB;
   its files `guitar-fl.pth` and `guitar-gaps.pth` come from two papers, and the terms of the second one's data, GAPS, contradict each other) and [Basic Pitch](https://github.com/spotify/basic-pitch) (Apache-2.0, tiny).
-- Not usable: TabCNN's code (no licence), MuScriptor's weights (non-commercial), YourMT3+ (GPL-3.0 code).
+- Not usable: TabCNN's code (no licence), MuScriptor's weights (non-commercial). YourMT3+ has GPL-3.0 code, which
+  the project's own licence allows.
 - Sound carries string information: in one study, giving a position model the audio added 4.8 points of tablature F1
   ([TART](https://arxiv.org/pdf/2609.11904)). The same study shows the risk: 54% end to end on unseen, noisy recordings.
 
