@@ -22,7 +22,7 @@ Without a decision that hangs on the result, don't run it. Change one thing at a
 
 - Release or research only? The registry says which. Weights trained on research-only data are never published and carry
   that in their name. Read the licence at the source, not in a summary: the research of 2026-12-27 was made through summaries.
-- Split by player. Augmented copies stay in the split of their original.
+- Split by player and by song. Augmented copies stay in the split of their original.
 - Validation for choices, test once per finished experiment.
 
 ## Where to run

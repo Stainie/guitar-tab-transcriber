@@ -83,17 +83,16 @@ a note below the lowest string; silence; an unreadable file; a tuning with the w
 
 - Audio-only is the default until the video part has proven its value: on the demo clip it now adds two wrong notes and
   changes nothing else.
-- Unused dependencies (aubio, music21, scikit-image) go. aubio is GPL-3.0, which matters for the licence choice.
+- Unused dependencies (aubio, music21, scikit-image) go. aubio is GPL-3.0.
 
 ## Local first
 
 Everything here runs on the development machine. No account, no key, no upload. Automatic tests on GitHub are free for a public
 repository and need no secret.
 
-## Open decisions (owner)
+## Decided
 
-- **Licence of the repository.** It has none, so nobody may reuse it. Default: decide before the first outside
-  contributor; until then avoid copyleft dependencies so that every choice stays open.
+- **Licence of the repository:** AGPL-3.0, see `LICENSE` (2026-12-27).
 
 ## Out of scope
 

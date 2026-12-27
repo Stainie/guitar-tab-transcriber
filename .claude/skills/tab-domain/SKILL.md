@@ -42,7 +42,9 @@ user-invocable: false
 
 - No accuracy claim without: dataset, split, number of notes, metric, tolerance. Note metrics follow `mir_eval`
   (onset within 50 ms, pitch within 50 cents); tablature metrics also need the right string.
-- Split by **player** (GuitarSet: hold out a guitarist), never at random over clips of the same recording.
+- Split by **player** and by **song** (GuitarSet: hold out a guitarist), never at random over clips of the same recording. Don't trust a
+  dataset's own split: GuiFiR's has the same songs in training and test.
+- Lesson videos print the tab in the picture. **Cover it before a model sees the frame**, or it learns to read the answer.
 - Choose thresholds and weights on validation data. The test split is run once per finished experiment.
 - The three clips in `data/input` are smoke tests. Never tune on them.
 - A new method is compared with the current baseline re-run on the same split, not with an old number.
@@ -54,6 +56,9 @@ user-invocable: false
   (training, publishing weights, commercial use), and how to get it again. No entry, no use.
 - Never commit media, datasets or weights: the repository is **public**. The same goes for personal notes, paths to
   private files, and names of people in recordings.
+- Two groups, two folders: `release` may train published weights, `research` never. The form of the learning database is in
+  `kitty-specs/training-data-01MAWMFY/spec.md`.
+- The project is AGPL-3.0. Dependencies: MIT, BSD, Apache-2.0, MPL-2.0, LGPL, GPL-3.0 and AGPL-3.0 fit; the freest of equally good ones wins.
 - Raw data is read-only. Derived data can be rebuilt from raw data by a command in the repository.
 
 ## Keys

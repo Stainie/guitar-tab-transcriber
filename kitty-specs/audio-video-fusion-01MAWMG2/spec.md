@@ -3,7 +3,7 @@
 **Mission:** audio-video-fusion-01MAWMG2
 **Status:** Spec agreed 2026-12-27, not planned
 **Created:** 2026-12-27
-**Depends on:** guitar-audio-model-01MAWMFZ, fretboard-hand-tracking-01MAWMG0, and the audio + video test set of
+**Depends on:** guitar-audio-model-01MAWMFZ, fretboard-hand-tracking-01MAWMG0, and the video test group of
 training-data-01MAWMFY. **Completes the proof of concept.**
 
 ## Overview
@@ -44,7 +44,7 @@ elsewhere; a barre; a wrong capo setting; video that is late compared with the s
 
 | ID | Requirement | Threshold | Status |
 |---|---|---|---|
-| NFR-001 | Value of the video, on the project's own test player | tablature F1 at least 5 points higher than from sound alone | Agreed |
+| NFR-001 | Value of the video, on the video test group of training-data | tablature F1 at least 5 points higher than from sound alone | Agreed |
 | NFR-002 | No harm | with the picture removed or shuffled, tablature F1 at most 1 point below sound alone | Agreed |
 | NFR-003 | Time | a 3-minute video in at most 15 minutes on the development machine, below 3 GB | Agreed |
 
@@ -52,7 +52,8 @@ elsewhere; a barre; a wrong capo setting; video that is late compared with the s
 
 | ID | Constraint | Status |
 |---|---|---|
-| C-001 | The test player is used once, at the end | Fixed |
+| C-001 | The test group is used once, at the end | Fixed |
+| C-003 | Weights learned on research-only clips stay in experiments; a public version learns its few weights on the labelled free clips | Fixed |
 | C-002 | Simple first: a search over positions with learned weights, before any neural network that joins both | Fixed |
 
 ## Success criteria
@@ -74,7 +75,7 @@ The correction editor (tab-correction-editor) comes next: it uses the evidence a
 
 ## Assumptions
 
-- The test set is small, about ten minutes and one player. Report the spread between takes along with the average.
+- The test group is small, about 100 clips of 10 seconds. Report the spread between players along with the average.
 
 ## Out of scope
 

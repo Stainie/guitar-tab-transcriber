@@ -55,7 +55,8 @@ second person or guitar in view; low light; 4 to 8 strings; barre chords, where 
 
 | ID | Constraint | Status |
 |---|---|---|
-| C-001 | No part under AGPL (this rules out Ultralytics YOLO) or a non-commercial licence (WiLoR, MANO) until the project's own licence is chosen | Fixed |
+| C-001 | No part under a non-commercial licence (WiLoR, MANO). AGPL parts such as Ultralytics YOLO are allowed since the project is AGPL-3.0 itself, but an equally good part with a freer licence is preferred: it keeps a later change of licence possible | Fixed |
+| C-004 | Printed tabs and diagrams are covered in every picture used for training or tests | Fixed |
 | C-002 | Exportable to ONNX, and usable from the browser later, within the limits that browser-inference-check finds | Fixed, agreed 2026-12-27 |
 | C-003 | Local first: train on the processor within a night (12 hours, below 5 GB) as long as that gives a useful model | Fixed, agreed 2026-12-27 |
 
@@ -67,8 +68,8 @@ second person or guitar in view; low light; 4 to 8 strings; barre chords, where 
 
 ## For the planner
 
-- **Stop early if it doesn't work.** First mark about 200 frames and test whether a small keypoint model finds the neck on unseen
-  videos. If not, report that before building the rest.
+- **Stop early if it doesn't work.** GuiFiR has 2,591 frames with the corners of the neck and the fingertips marked, so this test needs no marking: does a
+  small keypoint model find the neck on unseen players? Then try about 200 frames of free videos. If not, report that before building the rest.
 - A guitar neck is flat and its fret spacing is known, so four to six points fix the whole grid. The strings are too thin
   to find reliably in phone video; derive them from the neck's edges.
 - Hands: [MediaPipe Hand Landmarker](https://developers.google.com/edge/mediapipe/solutions/vision/hand_landmarker) (the code now uses its older, replaced
@@ -78,7 +79,7 @@ second person or guitar in view; low light; 4 to 8 strings; barre chords, where 
 
 ## Local first
 
-- The early check on 200 frames, the hand tracker and the geometry all run on the development machine. A small keypoint model on
+- The early check, the hand tracker and the geometry all run on the development machine. A small keypoint model on
   reduced frames that starts from pretrained, freely licensed weights may train there too: time one pass first.
 - **Gate B, a GPU at Kaggle,** opens on the same measured grounds as for the audio model. See [gates](../README.md#services-and-gates).
 

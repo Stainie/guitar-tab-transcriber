@@ -1,32 +1,69 @@
-# Training data: lawful, stored safely, with strings and frets
+# Learning database: existing videos and sound, with their tabs
 
 **Mission:** training-data-01MAWMFY
-**Status:** Spec agreed 2026-12-27, not planned
+**Status:** Spec revised 2026-12-27, not planned
 **Created:** 2026-12-27
 **Depends on:** foundation-note-format-01MAWMFW. **Runs beside:** accuracy-benchmark, tab-player-overlay.
 **Blocks:** guitar-audio-model (partly), fretboard-hand-tracking, audio-video-fusion.
 
 ## Overview
 
-The project wants to learn from sound and picture together. No open dataset was found that has audio, video and verified
-strings and frets, and that may be used outside research. So the project uses open audio data for the sound part, and
-makes a small collection of its own for the part nobody offers: people playing a known tab on camera. This mission
-builds the collection, the way to record it, and one safe place for everything.
+A model learns from examples *with the right answer*: this sound, this picture, this string and fret. A video alone has no answer.
+Many guitar lessons do: they print the tab under the picture, with a cursor. One research dataset, GuiFiR, was made that way and has
+1,030 clips with picture, sound and frets. That is enough for the proof of concept, so **nobody has to record anything now**.
+
+GuiFiR may not be used for a commercial product or service, so what we publish learns from material that allows it: open sound datasets, and
+freely licensed videos that we label ourselves. This mission turns all of that into one learning database on the development machine, in a
+form that a hosting service takes over unchanged if that is ever needed.
+
+## What goes in
+
+| Source | Has | Size | Group | Used for |
+|---|---|---|---|---|
+| [GuiFiR](https://github.com/kmu-ee-ailab/guifir_dataset) | **Picture, sound and fret per string**, capo. 2,591 frames also have the corners of the neck and the fingertips | 1,030 clips of 10 s, 734 MB | Research only | Proof of concept: tracking, sound and picture together, the video test |
+| [GuitarSet](https://zenodo.org/records/3371780) | Sound, string and fret | 3 h, 0.7 GB | Release (CC BY 4.0) | Sound model, benchmark |
+| [Guitar-TECHS](https://zenodo.org/records/14963133) | Sound, string and fret, up to 100 ms misaligned | 5 h, 4.1 GB | Release (CC BY 4.0) | Sound model, electric guitar |
+| Free videos from the Internet Archive and Wikimedia Commons | Picture and sound, no tab | about 850 candidates, see below | Release, after a check per video | Marks of neck and fingers; tabs by correcting our own output |
+
+Together about 10 GB, with 30 GB free on the development machine.
+
+## The form of the database
+
+Files in folders plus one table. No database server: there is one user, and the content is media.
+
+```text
+datasets/                    outside git
+  raw/<source>/              as downloaded, never changed, with checksums
+  release/  research/        the two groups, each complete in itself:
+    metadata.parquet           the table: one row per clip
+    media/                     picture and sound per clip
+    notes/                     the tab per clip, in the project's note format
+    marks/                     corners of the neck and fingertips per frame
+  cache/                     computed input for training; may be deleted at any time
+data_registry/<source>.yaml  in git: origin, licence, how to get it, checksums
+```
+
+- **The table has** clip, source, licence and credit, file names, start and length, strings, tuning, capo, kind of guitar, side of the headstock,
+  player number, song, split, areas of the picture to cover, and how sure the tab is: *checked by a person*, *from the source*, *automatic*, *none*.
+- **Why this form:** Python, DuckDB and Hugging Face all read it. A folder with `metadata.parquet` and columns ending in `_file_name` is Hugging
+  Face's own [layout for video](https://huggingface.co/docs/datasets/video_dataset), so moving online later is an upload, not a conversion.
+- **Why two folders:** a job that trains a model for release gets the folder `release/` and can't see the other one.
+- **Not chosen:** a hosted database (costs, an account, and it doesn't hold media well), one large archive (can't be corrected), separate formats
+  per source (every model would need four readers).
 
 ## User scenarios
 
-1. **Record.** A guitarist gets a short tab with a click track, plays it in front of a phone, uploads the file, and signs
-   a consent form that says what the recording may be used for.
-2. **Label without typing.** Because the tab is known, the notes are aligned to the recording automatically; a person only
-   confirms or rejects.
-3. **Mark frames.** Someone marks the corners of the fretboard, some frets and the fingertips in selected frames.
-4. **Train elsewhere.** A training job on a rented or free GPU gets exactly the version of the data it asks for.
-5. **Withdraw.** A player takes back consent, and the recording disappears from the collection and its next version.
+1. **Start from nothing.** One command per source fetches, checks and converts it. A deleted database can be made again.
+2. **Ask.** "All clips with a capo, from sources allowed for release, with a checked tab" is one query.
+3. **Add a free video.** Someone looks at a list of candidates with a preview, keeps or rejects each one, and gives the reason.
+4. **Mark frames.** Someone marks the corners of the neck, some frets and the fingertips in selected frames.
+5. **Label by correcting.** The program writes a first tab for a free clip; a guitarist corrects it instead of typing it.
+6. **Remove.** A maker or a person in a video objects: the clip disappears from the database and its next version.
 
 ### Edge cases
 
-Wrong notes in a take; a take that drifts from the click; headstock left and right, left-handed players, mirrored selfie
-video, portrait and landscape; poor light; capo; a dataset whose pages state different licences.
+A tab printed in the picture; chord diagrams and song text over the neck; a clip without sound or with other instruments on top; a tab
+that doesn't match what is played; a licence on a page that the uploader had no right to give; a source that disappears.
 
 ## Requirements
 
@@ -35,76 +72,81 @@ video, portrait and landscape; poor light; capo; a dataset whose pages state dif
 | ID | Requirement | Status |
 |---|---|---|
 | FR-001 | Every source has a registry entry before use: origin, licence with a link and the date it was read, what it allows (training, released weights, commercial use), credit line, how to get it | Agreed |
-| FR-002 | Sources are in one of two groups, and tools enforce it: **release** (may train published weights) and **research only** (experiments and comparison; never in published weights) | Agreed |
-| FR-003 | Read Guitar-TECHS into the project's note format, next to GuitarSet from the benchmark mission | Agreed |
-| FR-004 | A recording guide: what to play (open position, up the neck, chords, capo, one alternative tuning), how to place the phone, a click track, a consent form | Agreed |
-| FR-005 | From a known tab and a take, make time-aligned notes, and mark takes whose sound contradicts the tab | Agreed |
-| FR-006 | Frame marks for the fretboard (corners, visible frets, nut side) and fingertips, with a small tool or an existing free one | Agreed |
-| FR-007 | The collection has versions; a training job names the version it used | Agreed |
-| FR-008 | Splits are by player; no player is in two splits | Agreed |
-| FR-009 | One command copies a version to a second place, gets it back, and checks that it is complete. The second place is an external drive at first and private cloud storage after gate A | Agreed |
-| FR-010 | A recording is in two places before the original is removed from the phone | Agreed |
+| FR-002 | Every clip is in one of two groups, and tools enforce it: **release** (may train published weights) and **research only** (experiments and comparison; never in published weights) | Agreed |
+| FR-003 | The database has the form above, and one command checks it: files present, checksums right, notes inside the clip and possible on the instrument | Proposed |
+| FR-004 | Read GuiFiR with picture, sound, frets and capo; read Guitar-TECHS next to GuitarSet from the benchmark mission | Proposed |
+| FR-005 | **Printed tabs, chord diagrams and text are covered before a model or a tracker sees the picture.** Otherwise it learns to read the answer | Proposed |
+| FR-006 | Mark clips whose sound contradicts their tab, and keep them out of training and tests | Proposed |
+| FR-007 | List freely licensed candidates from the Internet Archive and Wikimedia Commons, let a person judge each one, and keep the page with its licence as it was on that day | Proposed |
+| FR-008 | Frame marks for the neck (corners, visible frets, nut side) and fingertips, with a small tool or an existing free one that uploads nothing | Agreed |
+| FR-009 | A tab for a free clip is made by correcting the program's own output, and says who or what made it | Proposed |
+| FR-010 | Own splits, by player **and** by song: neither is in two splits | Proposed |
+| FR-011 | The database has versions; a training job names the version it used | Agreed |
+| FR-012 | Our own marks and corrections, a few MB, are kept in a second place after each working session. Everything else can be fetched again | Proposed |
 
 ### Non-functional
 
 | ID | Requirement | Threshold | Status |
 |---|---|---|---|
-| NFR-001 | Own collection, first version | at least 60 takes, 30 minutes, 3 players, 3 guitars, both headstock sides; one player for testing only | Agreed |
-| NFR-002 | Aligned labels are right | a hand check of 100 notes finds at least 98 with the right string and fret and an onset within 50 ms | Agreed |
-| NFR-003 | Frame marks, first version | at least 1,500 frames from at least 40 different videos | Agreed |
-| NFR-004 | Storage cost | 0 per month up to 100 GB | Agreed |
+| NFR-001 | Test group with picture and sound | at least 100 clips of at least 5 players, none of them in training, each looked at by a person | Proposed |
+| NFR-002 | Tabs are right | a hand check of 100 notes finds at least 98 with the right string and fret and an onset within 50 ms; for GuiFiR the found share is reported, whatever it is | Proposed |
+| NFR-003 | Frame marks on free videos, first version | at least 1,500 frames from at least 40 different videos | Agreed |
+| NFR-004 | Labelled free clips, first version | at least 30 clips of 10 seconds, at least 10 players, headstock on both sides | Proposed |
+| NFR-005 | Cost | 0 | Agreed |
 
 ### Constraints
 
 | ID | Constraint | Status |
 |---|---|---|
-| C-001 | No downloading from YouTube or other sites whose terms forbid it | Fixed, agreed 2026-12-27 |
-| C-002 | Recordings show identifiable people: written consent, private storage, deletion on request, no names in the repository | Fixed |
+| C-001 | Download only where the terms of the site **and** the licence of the video allow it. Not from YouTube (its terms forbid downloading and automated access, also for videos marked Creative Commons) or Pexels (its terms exclude machine learning) | Fixed, unless the owner decides otherwise |
+| C-002 | People in videos are identifiable, also in freely licensed ones: media stay private, are deleted on request, and no names go into the repository | Fixed |
 | C-003 | A licence is read at its source, not taken from a summary, before the entry says "release" | Fixed |
 
 ## Success criteria
 
-- SC-1: a training job elsewhere fetches a version by name and starts without manual steps.
-- SC-2: the test part of the own collection gives the benchmark its first audio + video numbers.
+- SC-1: a new checkout gets the whole database with one command per source, and the check passes.
+- SC-2: the video test group gives the benchmark its first numbers for sound and picture together.
 - SC-3: for every published model it can be shown on which sources it was trained.
 
 ## For the planner
 
-- Release group, CC BY 4.0, read at the source on 2026-12-27: [GuitarSet](https://zenodo.org/records/3371780) (3 h acoustic, string and fret),
-  [Guitar-TECHS](https://zenodo.org/records/14963133) (5 h electric, labels per string, up to 100 ms misaligned).
-- Research only: [GuiFiR](https://github.com/kmu-ee-ailab/guifir_dataset) (1,030 clips of 10 s with **video**, fret per string and capo;
-  its [terms](https://github.com/kmu-ee-ailab/guifir_dataset/blob/main/DATASET_TERMS.md) exclude commercial products, services and training
-  pipelines without permission, and don't cover the rights to the source videos),
-  [GOAT](https://zenodo.org/records/15690894) (on request),
-  [SynthTab](https://github.com/yongyizang/SynthTab), [GAPS](https://zenodo.org/records/17152440), [IDMT-SMT-Guitar](https://zenodo.org/records/7544110).
-- No licence found, so not at all: EGDB. Unclear rights: DadaGP and collections of tabs.
-- Storage: private Hugging Face repositories are free to 100 GB, 1 TB costs $9 a month. The next cheapest is Backblaze B2, about $7 per TB.
-  Kaggle and Modal can read both.
+Measured on 2026-12-27; check again.
+
+- **GuiFiR.** In a sample of 21 clips all had sound, all show the headstock on the right, nearly all are acoustic, and one player appears in about
+  nine. Frets go up to 18, hardly any above 12; about two thirds of the frames have a capo. **Its own split leaks:** all 13 songs of its validation part and 21 of the
+  32 of its test part are also in its training part. It doesn't list players or source videos, so group them by eye. A frame's
+  `frame_tab` holds the frets at that moment (0 open, 20 not played), not lengths. Find out its string order and whether frets count from the capo
+  by comparing a few frames with the tab printed in them.
+- **Its gaps can be filled partly:** a mirrored picture is a left-handed player. Electric guitar high up the neck, bass, and 7 or 8 strings
+  need other sources.
+- **Its [terms](https://github.com/kmu-ee-ailab/guifir_dataset/blob/main/DATASET_TERMS.md)** allow non-commercial research and publishing results. They
+  exclude commercial products, services and training pipelines without written permission. Whether a free service with donations is commercial
+  is unclear: the owner asks the makers.
+- **Free videos.** The Internet Archive has 803 videos about guitar under CC BY, CC BY-SA or public domain, Wikimedia Commons about 50. In 60 random previews
+  about 14 showed the neck closely enough, which suggests 100 to 250 usable ones; several come from one maker. The licence tag is set by the uploader and is
+  sometimes plainly wrong, hence the check per video.
+- Research only, for later: [GOAT](https://zenodo.org/records/15690894) (on request), [SynthTab](https://github.com/yongyizang/SynthTab),
+  [GAPS](https://zenodo.org/records/17152440), [IDMT-SMT-Guitar](https://zenodo.org/records/7544110). No licence found, so not at all: EGDB. Unclear
+  rights: DadaGP and collections of tabs. A set of 1,995 tablature frames on [Kaggle](https://www.kaggle.com/datasets/jacksonlightfoot/guitar-transcription-dataset)
+  is reported as CC BY-NC-SA.
+- **More, with permission.** Makers of lesson videos with a printed tab can give the original file and a written yes. A reader for printed tabs then
+  labels hours of video by itself. That is the way to scale; it waits until the benchmark shows that more data helps.
 
 ## Local first
 
-- The open sources are small: 0.7 GB of GuitarSet and 4.1 GB of Guitar-TECHS are needed. Phone recordings of 30 minutes add 3 to 6 GB.
-  All of it fits on the development machine.
-- Aligning takes and marking frames happen locally, with free tools that upload nothing.
-- **Gate A, private storage in the cloud:** the first own recordings exist, because those can't be made again, or a training job elsewhere
-  needs the data. Until then there is no account. See [gates](../README.md#services-and-gates).
+Everything here runs on the development machine. **Gate A, private storage at Hugging Face,** opens only when a training job elsewhere needs the
+data or the disk is full. See [gates](../README.md#services-and-gates). The second place of FR-012 is the owner's Google Drive.
 
 ## Assumptions
 
-- Exercises written for the project, scales and public-domain pieces, so that no song's copyright is involved.
+- Using GuiFiR in private experiments for a proof of concept that isn't offered to anybody is non-commercial research.
 
-## Open decisions (owner)
+## Decided on 2026-12-27
 
-- **Where is the existing "learning database", and where does it come from?** On this machine there are three clips, about 20
-  seconds. Default: it counts as research only until its origin is known.
-- **Who plays?** The way of recording is agreed; the people aren't known yet. Three players for about an hour each. Default: the owner
-  first, then two others.
-
-## Decided
-
-- **No scraping** (2026-12-27). What is lost: volume. What replaces it: a few consenting players who play a known tab, and later, opt-in
-  uploads by users.
+- **Existing videos instead of own recordings.** Recording comes back only if a measurement shows a gap that no existing source fills.
+- There is no other learning database yet: this mission makes it.
+- No external drive.
 
 ## Out of scope
 
-Training models; a public upload page; publishing the collection.
+Training models; a public upload page; publishing the database.

@@ -13,8 +13,7 @@ One mission, one session, one checkout. Two sessions in one checkout overwrite e
 
 It clones the repository next to this one, switches to the mission's branch, links `venv/`, the demo clips and Claude's
 memory, and prints the prompt to start with. A clone, not a git worktree: Spec Kitty refuses to plan inside a worktree. The first
-session may simply use the main checkout. When the PR is merged, check that nothing is uncommitted or unpushed, then
-delete the clone.
+session may simply use the main checkout. When the PR is merged, clean up (see "After the last one").
 
 `venv/` is shared by the clones. A mission that changes `requirements*.txt` replaces the link by its own environment first
 (about 3 GB).
@@ -51,6 +50,9 @@ rejected:  move-task planned --review-feedback-file <file>, action implement, fi
 1. One `tab-reviewer` over the whole diff against `spec.md`, on opus with high effort.
 2. `spec-kitty merge --mission <slug> --keep-branch`, then a PR to `main`. The owner merges.
 3. Update the state in `kitty-specs/README.md` in the same PR, and link the mission in the second brain.
+4. **After every merge, of any PR, clean up:** compare the branch with what was merged; if nothing exists only there, delete it here and on
+   GitHub (`git branch -D <name>`, `git push origin --delete <name>`, `git fetch --prune`). The mission's lane branches and worktrees too.
+   In a clone: nothing uncommitted or unpushed, then delete the clone. Something left over? Keep it and say so.
 
 Changing or passing an acceptance criterion is the owner's call. Prepare the text and ask.
 
