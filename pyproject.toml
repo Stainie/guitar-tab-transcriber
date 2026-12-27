@@ -1,0 +1,21 @@
+# Settings for the development tools. The program itself is not a package; its dependencies are in requirements.txt.
+
+[tool.pytest.ini_options]
+# The test_*.py files in the root are scripts for one demo clip, not tests.
+testpaths = ["tests"]
+pythonpath = ["."]
+# Heavy tests only when asked for: python -m pytest -m heavy
+addopts = "--strict-markers -m 'not heavy'"
+markers = ["heavy: loads TensorFlow or MediaPipe. On the development machine only through heavy.sh"]
+
+[tool.ruff]
+target-version = "py310"
+
+[tool.ruff.lint]
+# Only what is certainly broken: syntax errors, undefined names, invalid comparisons. Style can follow after mission 1,
+# which rewrites most files.
+select = ["E9", "F63", "F7", "F82"]
+
+[tool.uv]
+# crepe's setup.py imports pkg_resources, which newer setuptools no longer has.
+build-constraint-dependencies = ["setuptools<81"]

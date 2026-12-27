@@ -1,0 +1,73 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Nothing here needs a secret or writes to the repository.
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  UV_VERSION: "0.14.0"
+
+jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: pipx install "uv==$UV_VERSION"
+      - name: Python (errors only, see pyproject.toml)
+        run: uvx ruff@0.17.8 check --output-format=github .
+      - name: Shell scripts
+        run: git ls-files -z '*.sh' | xargs -0 uvx --from shellcheck-py==0.12.0.1 shellcheck --severity=warning
+      - name: Workflows
+        run: uvx --from actionlint-py==1.7.12.25 actionlint
+
+  repo-rules:
+    name: Nothing private or large in git
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: .github/scripts/repo-rules.sh
+
+  unit:
+    name: Unit tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: pipx install "uv==$UV_VERSION"
+      # Only what the light tests import: an answer within a minute, and proof that they stay light.
+      - run: uv venv --python 3.10 && uv pip install numpy pytest -c constraints.txt
+      - run: .venv/bin/python -m pytest -q
+
+  pipeline:
+    name: Full install and pipeline
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: pipx install "uv==$UV_VERSION"
+      - name: Install everything from scratch
+        run: uv venv --python 3.10 && uv pip install -r requirements.txt -c constraints.txt
+      - name: The command starts
+        run: .venv/bin/python main.py --help
+      - run: .venv/bin/python -m pytest -q -m heavy

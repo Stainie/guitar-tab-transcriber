@@ -27,10 +27,15 @@ thresholds: missions 6 to 8 replace them.
 ## Commands
 
 ```bash
-python3 -m venv venv && venv/bin/pip install -r requirements.txt     # Python 3.10, about 3 GB; needs ffmpeg
+python3 -m venv venv && venv/bin/pip install -r requirements.txt -c constraints.txt   # Python 3.10, about 3 GB; needs ffmpeg
+venv/bin/python -m pytest -q                                         # the light tests, a second
 H=.claude/skills/tab-develop/scripts/heavy.sh                        # one heavy job at a time on this machine
+$H venv/bin/python -m pytest -q -m heavy                             # the tests that load TensorFlow and MediaPipe
 $H venv/bin/python test_fusion_phase3.py data/input/<clip>.mp4       # the pipeline that does run today
 ```
+
+GitHub Actions ([`ci.yml`](.github/workflows/ci.yml)) runs both kinds of test, the linters and a check for files that don't belong in a
+public repository, on every PR and on `main`. A new or newer dependency also changes `constraints.txt`.
 
 ## How work is done
 
