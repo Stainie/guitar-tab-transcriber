@@ -11,7 +11,7 @@ with its tab out. No website, accounts or editor yet. What gets built and in whi
 An early prototype made of heuristics. Nothing in it is trained, and no accuracy has ever been measured. `main.py` fails on every
 input, the pitch detector hears one note at a time, and the video part adds noise. Details with line numbers:
 [mission 1](kitty-specs/foundation-note-format-01MAWMFW/spec.md). Don't build on `src/video` and `src/fusion` or tune their
-thresholds: missions 5 to 7 replace them.
+thresholds: missions 6 to 8 replace them.
 
 | Path                | What it is                                                                 |
 | ------------------- | -------------------------------------------------------------------------- |
@@ -52,4 +52,6 @@ The full list is in the skill `tab-domain`; read it before you write or review c
 - No accuracy claim without dataset, split, metric and baseline. The demo clips are smoke tests: never tune on them.
 - No dataset, model or dependency without checking its licence at the source. Non-commercial data never trains published weights.
 - No media, datasets, weights, personal notes or names of people in this repository.
-- 7 GB of memory and no CUDA: no training here, and heavy runs only through `heavy.sh`.
+- **Local first.** No outside service until a gate in `kitty-specs/README.md` opens by measurement. Then tell the owner what to open.
+- Keys are in 1Password only. The repository holds `op://` references, never values. Never print or ask for a key.
+- 7 GB of memory and no CUDA: heavy runs, small training runs included, only through `heavy.sh`.

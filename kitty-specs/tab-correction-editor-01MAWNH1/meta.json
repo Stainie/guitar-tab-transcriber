@@ -1,0 +1,10 @@
+{
+  "created_at": "2026-12-27T21:11:55.894650+00:00",
+  "friendly_name": "Tab correction editor",
+  "mission_id": "01MAWNH173MEN3TYFV9WGWMN5X",
+  "mission_number": null,
+  "mission_slug": "tab-correction-editor-01MAWNH1",
+  "mission_type": "software-dev",
+  "slug": "tab-correction-editor-01MAWNH1",
+  "target_branch": "feature/tab-correction-editor"
+}

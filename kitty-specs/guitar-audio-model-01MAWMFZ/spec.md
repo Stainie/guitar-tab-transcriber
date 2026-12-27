@@ -1,7 +1,7 @@
 # Guitar audio model: chords, not one pitch at a time
 
 **Mission:** guitar-audio-model-01MAWMFZ
-**Status:** Spec ready, not planned
+**Status:** Spec agreed 2026-12-27, not planned
 **Created:** 2026-12-27
 **Depends on:** foundation-note-format-01MAWMFW, accuracy-benchmark-01MAWMFX; uses training-data-01MAWMFY as it grows.
 **Runs beside:** fretboard-hand-tracking. **Blocks:** audio-video-fusion.
@@ -30,32 +30,33 @@ onset); bends and vibrato (one note, not several); palm mutes; the same pitch on
 
 | ID | Requirement | Status |
 |---|---|---|
-| FR-001 | Find simultaneous notes with onset, offset and pitch, over the whole range of the instrument profile | Proposed |
-| FR-002 | Give for each note a probability per string that fits the profile (tuning, capo, number of strings) | Proposed |
-| FR-003 | Choose strings and frets for a whole phrase together, so that it can be played: hand position, stretch, open strings, one note per string at a time | Proposed |
-| FR-004 | The first version uses a ready-made model behind a fixed interface, so that later ones can take its place | Proposed |
-| FR-005 | Training runs from one command on a remote GPU, saves its state, continues after a stop, and records data version, settings and scores | Proposed |
-| FR-006 | Every released model has a card: data used, licence, scores on the benchmark, known weaknesses | Proposed |
-| FR-007 | Confidence is calibrated on validation data | Proposed |
+| FR-001 | Find simultaneous notes with onset, offset and pitch, over the whole range of the instrument profile | Agreed |
+| FR-002 | Give for each note a probability per string that fits the profile (tuning, capo, number of strings) | Agreed |
+| FR-003 | Choose strings and frets for a whole phrase together, so that it can be played: hand position, stretch, open strings, one note per string at a time | Agreed |
+| FR-004 | The first version uses a ready-made model behind a fixed interface, so that later ones can take its place | Agreed |
+| FR-005 | Training runs from one command, the same on the development machine and on a rented GPU, saves its state, continues after a stop, and records data version, settings and scores | Agreed |
+| FR-006 | Every released model has a card: data used, licence, scores on the benchmark, known weaknesses | Agreed |
+| FR-007 | Confidence is calibrated on validation data | Agreed |
 
 ### Non-functional
 
 | ID | Requirement | Threshold | Status |
 |---|---|---|---|
-| NFR-001 | Notes, onset + pitch, on the held-out GuitarSet player | F1 at least 0.85 | Proposed |
-| NFR-002 | Tablature from sound alone, same player | F1 at least 0.70 | Proposed |
-| NFR-003 | Tunings and capo | with shifted or re-tuned test data, note F1 drops by at most 0.05 | Proposed |
-| NFR-004 | Speed without a GPU | at most twice the length of the recording on the development machine, below 3 GB | Proposed |
-| NFR-005 | Confidence means something | expected calibration error at most 0.10 | Proposed |
-| NFR-006 | Cost of training | free quotas (Kaggle, Modal's monthly credit); anything above that is asked first | Proposed |
+| NFR-001 | Notes, onset + pitch, on the held-out GuitarSet player | F1 at least 0.85 | Agreed |
+| NFR-002 | Tablature from sound alone, same player | F1 at least 0.70 | Agreed |
+| NFR-003 | Tunings and capo | with shifted or re-tuned test data, note F1 drops by at most 0.05 | Agreed |
+| NFR-004 | Speed without a GPU | at most twice the length of the recording on the development machine, below 3 GB | Agreed |
+| NFR-005 | Confidence means something | expected calibration error at most 0.10 | Agreed |
+| NFR-006 | Cost of training | 0 on the development machine, then free quotas; anything above that is asked first | Agreed |
 
 ### Constraints
 
 | ID | Constraint | Status |
 |---|---|---|
 | C-001 | Weights that are published are trained on the release group only | Fixed |
-| C-002 | No training on the development machine | Fixed |
-| C-003 | The model can be exported to ONNX, so that it may later run in the browser | Fixed unless the owner decides otherwise |
+| C-002 | Local first: a model small enough to train on the processor within a night (12 hours, below 5 GB) is trained here | Fixed, agreed 2026-12-27 |
+| C-003 | The model can be exported to ONNX, so that it may later run in the browser. The limits on size and speed come from browser-inference-check | Fixed, agreed 2026-12-27 |
+| C-004 | Ready-made weights whose training data has unclear rights may serve the proof of concept and comparisons, but not a public version | Fixed |
 
 ## Success criteria
 
@@ -68,14 +69,17 @@ onset); bends and vibrato (one note, not several); palm mutes; the same pitch on
 - Work in steps that each end with a usable result: (1) ready-made notes + position search, (2) training that reproduces a
   published score, (3) string output, (4) other tunings through pitch-shifted and synthetic data.
 - Candidates for step 1: the guitar checkpoint of [Riley et al.](https://huggingface.co/xavriley/midi-transcription-models) (MIT tag, about 95 MB;
-  find out what it was trained on) and [Basic Pitch](https://github.com/spotify/basic-pitch) (Apache-2.0, tiny).
+  its files `guitar-fl.pth` and `guitar-gaps.pth` come from two papers, and the terms of the second one's data, GAPS, contradict each other) and [Basic Pitch](https://github.com/spotify/basic-pitch) (Apache-2.0, tiny).
 - Not usable: TabCNN's code (no licence), MuScriptor's weights (non-commercial), YourMT3+ (GPL-3.0 code).
 - Sound carries string information: in one study, giving a position model the audio added 4.8 points of tablature F1
   ([TART](https://arxiv.org/pdf/2609.11904)). The same study shows the risk: 54% end to end on unseen, noisy recordings.
 
-## Open decisions (owner)
+## Local first
 
-- Accounts on Kaggle (with phone verification), Hugging Face and Modal, needed for step 2. Step 1 doesn't wait for them.
+- Step 1 and the position search need no training at all. A string model of the size of TabCNN (under a million parameters) on 3
+  hours of sound may well train on 12 processor cores: **time one pass over the data before anything else.**
+- **Gate B, a GPU at Kaggle:** a run that is worth doing takes longer than a night or more than 5 GB, by measurement. The session then
+  reports the measured time, what a GPU would change, and what to open. See [gates](../README.md#services-and-gates).
 
 ## Out of scope
 

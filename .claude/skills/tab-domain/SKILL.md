@@ -56,9 +56,16 @@ user-invocable: false
   private files, and names of people in recordings.
 - Raw data is read-only. Derived data can be rebuilt from raw data by a command in the repository.
 
+## Keys
+
+- Keys, tokens and account details are in 1Password and nowhere else. Code reads them from environment variables; the repository
+  holds only references (`op://…`, in `secrets.env`). No value in code, tests, logs, notebooks, prompts or commits.
+- Code works without any key, unless its brief says otherwise: local first.
+
 ## This machine
 
-- `venv/bin/python` (3.10). 7 GB of memory, 12 cores, an AMD RX 580: **no CUDA and no local training**.
+- `venv/bin/python` (3.10). 7 GB of memory, 12 cores, an AMD RX 580: **no CUDA**. Small models may train on the
+  processor when that takes at most a night (12 hours) and 5 GB; time one pass over the data first.
 - Anything that loads TensorFlow, PyTorch, MediaPipe or a whole video runs through
   `.claude/skills/tab-develop/scripts/heavy.sh <command>`: one at a time over all sessions.
 - The shell may be zsh: `$VAR` is not split into words and globs need quotes.

@@ -1,7 +1,7 @@
 # Fretboard and hand tracking: see where the hand is
 
 **Mission:** fretboard-hand-tracking-01MAWMG0
-**Status:** Spec ready, not planned
+**Status:** Spec agreed 2026-12-27, not planned
 **Created:** 2026-12-27
 **Depends on:** foundation-note-format-01MAWMFW, training-data-01MAWMFY (marked frames).
 **Runs beside:** guitar-audio-model. **Blocks:** audio-video-fusion.
@@ -33,31 +33,31 @@ second person or guitar in view; low light; 4 to 8 strings; barre chords, where 
 
 | ID | Requirement | Status |
 |---|---|---|
-| FR-001 | Per frame: where the neck is, as a mapping from picture to string and fret, including its direction (nut side, lowest string) | Proposed |
-| FR-002 | The mapping follows the guitar through the clip and recovers after the neck was out of view | Proposed |
-| FR-003 | Tell the fretting hand from the other one by its place on the neck, not by its place in the picture | Proposed |
-| FR-004 | Per frame: for each fretting finger its position on the grid, and a probability per string and fret | Proposed |
-| FR-005 | Per moment: the hand position (lowest and highest fret in reach), also when single fingers are unclear | Proposed |
-| FR-006 | A measured confidence for neck and fingers; "not visible" is a valid answer | Proposed |
-| FR-007 | A video with grid and fingers drawn in, to judge the result by eye | Proposed |
-| FR-008 | Results use the time of the file, so that they line up with the sound | Proposed |
+| FR-001 | Per frame: where the neck is, as a mapping from picture to string and fret, including its direction (nut side, lowest string) | Agreed |
+| FR-002 | The mapping follows the guitar through the clip and recovers after the neck was out of view | Agreed |
+| FR-003 | Tell the fretting hand from the other one by its place on the neck, not by its place in the picture | Agreed |
+| FR-004 | Per frame: for each fretting finger its position on the grid, and a probability per string and fret | Agreed |
+| FR-005 | Per moment: the hand position (lowest and highest fret in reach), also when single fingers are unclear | Agreed |
+| FR-006 | A measured confidence for neck and fingers; "not visible" is a valid answer | Agreed |
+| FR-007 | A video with grid and fingers drawn in, to judge the result by eye | Agreed |
+| FR-008 | Results use the time of the file, so that they line up with the sound | Agreed |
 
 ### Non-functional
 
 | ID | Requirement | Threshold | Status |
 |---|---|---|---|
-| NFR-001 | Grid accuracy on videos of unseen players | the predicted fret line is within half a fret width in at least 90% of the frames where the neck is visible | Proposed |
-| NFR-002 | Direction | nut side and string order right in at least 98% of the clips | Proposed |
-| NFR-003 | Hand position | the fret of the index finger within one fret in at least 85% of the marked frames | Proposed |
-| NFR-004 | Speed without a GPU | a 3-minute video in at most 10 minutes on the development machine, below 3 GB | Proposed |
+| NFR-001 | Grid accuracy on videos of unseen players | the predicted fret line is within half a fret width in at least 90% of the frames where the neck is visible | Agreed |
+| NFR-002 | Direction | nut side and string order right in at least 98% of the clips | Agreed |
+| NFR-003 | Hand position | the fret of the index finger within one fret in at least 85% of the marked frames | Agreed |
+| NFR-004 | Speed without a GPU | a 3-minute video in at most 10 minutes on the development machine, below 3 GB | Agreed |
 
 ### Constraints
 
 | ID | Constraint | Status |
 |---|---|---|
 | C-001 | No part under AGPL (this rules out Ultralytics YOLO) or a non-commercial licence (WiLoR, MANO) until the project's own licence is chosen | Fixed |
-| C-002 | Exportable to ONNX, and usable from the browser later | Fixed unless the owner decides otherwise |
-| C-003 | Training happens on a remote GPU | Fixed |
+| C-002 | Exportable to ONNX, and usable from the browser later, within the limits that browser-inference-check finds | Fixed, agreed 2026-12-27 |
+| C-003 | Local first: train on the processor within a night (12 hours, below 5 GB) as long as that gives a useful model | Fixed, agreed 2026-12-27 |
 
 ## Success criteria
 
@@ -75,6 +75,12 @@ second person or guitar in view; low light; 4 to 8 strings; barre chords, where 
   interface). A camera can't see whether a finger presses or hovers: leave that to the sound.
 - Comparable work: [audio-guided fret estimation](https://arxiv.org/html/2612.40560) (0.92 per finger, but one video, fixed camera),
   [TapToTab](https://arxiv.org/pdf/2409.08618), [GuiFiR](https://github.com/kmu-ee-ailab/guifir_dataset) (research only).
+
+## Local first
+
+- The early check on 200 frames, the hand tracker and the geometry all run on the development machine. A small keypoint model on
+  reduced frames that starts from pretrained, freely licensed weights may train there too: time one pass first.
+- **Gate B, a GPU at Kaggle,** opens on the same measured grounds as for the audio model. See [gates](../README.md#services-and-gates).
 
 ## Out of scope
 
