@@ -1,0 +1,11 @@
+vcs:
+  type: git
+agents:
+  available:
+  - claude
+  auto_commit: true
+project:
+  uuid: 521c1d27-2d72-46b4-94f7-79139b6648bb
+  slug: guitar-tab-transcriber
+  node_id: 697aeb5e7b9f
+  build_id: 84380fc7-65bf-41d6-8e81-e76f262ed687

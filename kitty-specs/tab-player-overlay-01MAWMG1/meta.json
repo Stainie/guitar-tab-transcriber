@@ -1,0 +1,10 @@
+{
+  "created_at": "2026-12-27T20:53:54.912492+00:00",
+  "friendly_name": "tab player overlay",
+  "mission_id": "01MAWMG1JGKSETWV5CBZCXWWDM",
+  "mission_number": null,
+  "mission_slug": "tab-player-overlay-01MAWMG1",
+  "mission_type": "software-dev",
+  "slug": "tab-player-overlay-01MAWMG1",
+  "target_branch": "feature/tab-player-overlay"
+}

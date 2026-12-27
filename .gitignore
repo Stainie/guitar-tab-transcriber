@@ -89,3 +89,50 @@ tmp/
 # Environment variables
 .env
 .env.local
+
+# Added by Spec Kitty CLI (auto-managed), except the .claude/ lines: the project's own
+# tab-* skills, agents and shared settings are tracked, the rest of .claude/ is not.
+.claude/*
+!.claude/settings.json
+!.claude/skills/
+.claude/skills/*
+!.claude/skills/tab-*/
+!.claude/agents/
+.claude/agents/*
+!.claude/agents/tab-*.md
+.codex/
+.vibe/
+.opencode/
+.windsurf/
+.gemini/
+.cursor/
+.qwen/
+.kilocode/
+.augment/
+.roo/
+.amazonq/
+.kiro/
+.agent/
+.github/copilot/
+.kittify/.dashboard
+.kittify/charter/context-state.json
+.kittify/charter/directives.yaml
+.kittify/charter/governance.yaml
+.kittify/charter/metadata.yaml
+.kittify/charter/references.yaml
+.kittify/dossiers/
+.kittify/events/
+.kittify/merge-state.json
+.kittify/missions/__pycache__/
+.kittify/runtime/
+.kittify/workspaces/
+.worktrees/
+
+# Private notes, datasets and weights. The repository is public: vision, diary and research
+# live in the Obsidian vault next to it (../guitar-tab-second-brain).
+/docs/private/
+/datasets/
+/models/
+/runs/
+# In a mission's clone this is a link, which "venv/" above does not match.
+/venv

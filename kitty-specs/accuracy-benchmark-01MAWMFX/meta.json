@@ -1,0 +1,10 @@
+{
+  "created_at": "2026-12-27T20:53:50.939589+00:00",
+  "friendly_name": "accuracy benchmark",
+  "mission_id": "01MAWMFXPBJBRH3N2RE0E4E6RR",
+  "mission_number": null,
+  "mission_slug": "accuracy-benchmark-01MAWMFX",
+  "mission_type": "software-dev",
+  "slug": "accuracy-benchmark-01MAWMFX",
+  "target_branch": "feature/accuracy-benchmark"
+}

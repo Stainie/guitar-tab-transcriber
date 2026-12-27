@@ -1,0 +1,10 @@
+{
+  "created_at": "2026-12-27T20:53:52.940507+00:00",
+  "friendly_name": "guitar audio model",
+  "mission_id": "01MAWMFZMY2H0C21EJMQGJJ577",
+  "mission_number": null,
+  "mission_slug": "guitar-audio-model-01MAWMFZ",
+  "mission_type": "software-dev",
+  "slug": "guitar-audio-model-01MAWMFZ",
+  "target_branch": "feature/guitar-audio-model"
+}
