@@ -16,7 +16,6 @@ concurrency:
 
 env:
   UV_VERSION: "0.14.0"
-  UV_PYTHON: "3.10"
 
 jobs:
   lint:
@@ -55,7 +54,7 @@ jobs:
           persist-credentials: false
       - run: pipx install "uv==$UV_VERSION"
       # Only what the light tests import: an answer within a minute, and proof that they stay light.
-      - run: uv venv && uv pip install numpy pytest -c constraints.txt
+      - run: uv venv --python 3.10 && uv pip install numpy pytest -c constraints.txt
       - run: .venv/bin/python -m pytest -q
 
   pipeline:
@@ -68,7 +67,7 @@ jobs:
           persist-credentials: false
       - run: pipx install "uv==$UV_VERSION"
       - name: Install everything from scratch
-        run: uv venv && uv pip install -r requirements.txt -c constraints.txt
+        run: uv venv --python 3.10 && uv pip install -r requirements.txt -c constraints.txt
       - name: The command starts
         run: .venv/bin/python main.py --help
       - run: .venv/bin/python -m pytest -q -m heavy
