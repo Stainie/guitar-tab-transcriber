@@ -1,0 +1,100 @@
+{
+  "version": 1,
+  "mission_slug": "foundation-note-format-01MAWMFW",
+  "mission_id": "01MAWMFWPPTPFKFJYJ6JFXGMXF",
+  "mission_branch": "kitty/mission-foundation-note-format-01MAWMFW",
+  "target_branch": "feature/foundation-note-format",
+  "lanes": [
+    {
+      "lane_id": "lane-a",
+      "wp_ids": [
+        "WP01",
+        "WP02",
+        "WP03",
+        "WP04",
+        "WP05"
+      ],
+      "write_scope": [
+        ".claude/skills/tab-domain/SKILL.md",
+        "CLAUDE.md",
+        "README.md",
+        "config/**",
+        "data_registry/**",
+        "debug_fusion.py",
+        "diagnose_mapping.py",
+        "docs/note-format.md",
+        "main.py",
+        "requirements-dev.txt",
+        "requirements.txt",
+        "src/audio/extractor.py",
+        "src/audio/note_events.py",
+        "src/audio/onset_detector.py",
+        "src/audio/pitch_detector.py",
+        "src/fusion/**",
+        "src/media.py",
+        "src/notes/**",
+        "src/pipeline.py",
+        "src/transcription/**",
+        "src/video/**",
+        "test_fusion_phase3.py",
+        "test_video_phase2.py",
+        "tests/audio/test_extractor.py",
+        "tests/audio/test_note_events.py",
+        "tests/audio/test_pitch_detector.py",
+        "tests/fusion/**",
+        "tests/notes/**",
+        "tests/test_command.py",
+        "tests/test_media.py",
+        "tests/test_pipeline.py",
+        "tests/test_registry.py",
+        "tests/transcription/**",
+        "tests/video/**",
+        "validate_setup.py"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "artifact-rendering",
+        "legacy-cleanup",
+        "tracker-integration"
+      ],
+      "depends_on_lanes": [],
+      "parallel_group": 0
+    }
+  ],
+  "computed_at": "2026-12-27T22:03:22.841008+00:00",
+  "computed_from": "dependency_graph+ownership",
+  "planning_artifact_wps": [],
+  "collapse_report": {
+    "events": [
+      {
+        "wp_a": "WP02",
+        "wp_b": "WP01",
+        "rule": "dependency",
+        "evidence": "WP02 depends on WP01"
+      },
+      {
+        "wp_a": "WP03",
+        "wp_b": "WP01",
+        "rule": "dependency",
+        "evidence": "WP03 depends on WP01"
+      },
+      {
+        "wp_a": "WP04",
+        "wp_b": "WP03",
+        "rule": "dependency",
+        "evidence": "WP04 depends on WP03"
+      },
+      {
+        "wp_a": "WP05",
+        "wp_b": "WP04",
+        "rule": "dependency",
+        "evidence": "WP05 depends on WP04"
+      }
+    ],
+    "total_merges": 4,
+    "independent_wps_collapsed": 0,
+    "by_rule": {
+      "dependency": 4
+    }
+  }
+}

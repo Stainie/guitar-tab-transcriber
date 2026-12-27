@@ -1,18 +1,23 @@
 """
 Map finger positions to guitar strings and frets - Phase 2.3
 """
+import cv2
 import numpy as np
 from typing import List, Dict, Optional, Tuple
-from config.guitar_config import NUM_STRINGS, NUM_FRETS
+from src.video.labels import string_labels
 
 
 class FingerMapper:
-    """Map detected finger positions to guitar strings and frets"""
+    """Map detected finger positions to guitar strings and frets
     
-    def __init__(self):
+    Frets are seen from the nut and handed out from the capo; what lies behind the capo is left out.
+    """
+    
+    def __init__(self, profile):
+        self.profile = profile
         self.fretboard_region = None
         self.string_lines = None
-        self.fret_positions = None
+        self.fret_positions = None  # x of every fret, from the nut
     
     def calibrate(self, fretboard_info: dict, string_lines: List[Tuple], frame_shape: Tuple):
         """
@@ -39,7 +44,7 @@ class FingerMapper:
         # Calculate fret spacing (12th root of 2 for equal temperament)
         fret_constant = 2 ** (1/12)
         
-        for fret_num in range(NUM_FRETS + 1):
+        for fret_num in range(self.profile.frets + 1):
             # Distance from nut to fret
             # Scale length * (1 - (1 / 2^(fret/12)))
             ratio = 1 - (1 / (fret_constant ** fret_num))
@@ -113,10 +118,10 @@ class FingerMapper:
                 string_idx = self._find_closest_string(tip_pos)
                 fret_num = self._find_closest_fret(tip_pos)
                 
-                if string_idx is not None and fret_num is not None:
+                if string_idx is not None and fret_num is not None and fret_num >= self.profile.capo:
                     finger_mappings[finger_name] = {
                         'string': string_idx,
-                        'fret': fret_num,
+                        'fret': fret_num - self.profile.capo,
                         'position': tip_pos,
                         'confidence': hand_data['score']
                     }
@@ -187,7 +192,7 @@ class FingerMapper:
             position: (x, y) position in pixels
             
         Returns:
-            String index (0-5) or None
+            String index, 0 for the lowest string, or None
         """
         if not self.string_lines:
             return None
@@ -220,7 +225,7 @@ class FingerMapper:
             position: (x, y) position in pixels
             
         Returns:
-            Fret number (0-NUM_FRETS) or None
+            Fret number, from the nut, or None
         """
         if not self.fret_positions:
             return None
@@ -249,7 +254,7 @@ class FingerMapper:
                     closest_fret -= 1
         
         # Ensure fret is within valid range
-        if closest_fret is not None and 0 <= closest_fret <= NUM_FRETS:
+        if closest_fret is not None and 0 <= closest_fret <= self.profile.frets:
             return closest_fret
         
         return None
@@ -336,6 +341,7 @@ class FingerMapper:
     def draw_finger_mappings(self, frame: np.ndarray, hand_mappings: List[Dict]) -> np.ndarray:
         """Draw finger-to-fretboard mappings on frame"""
         annotated = frame.copy()
+        labels = string_labels(self.profile)
         
         for hand_mapping in hand_mappings:
             if not hand_mapping:
@@ -356,7 +362,7 @@ class FingerMapper:
                 cv2.circle(annotated, position, 8, color, -1)
                 
                 # Draw label
-                label = f"{finger_name[0].upper()}: S{string_idx+1}F{fret_num}"
+                label = f"{finger_name[0].upper()}: {labels[string_idx]} fret {fret_num}"
                 cv2.putText(
                     annotated,
                     label,
@@ -377,7 +383,7 @@ class FingerMapper:
         annotated = frame.copy()
         
         # Draw fret lines
-        for fret_num, fret_x in enumerate(self.fret_positions):
+        for fret_num, fret_x in enumerate(self.fret_positions[self.profile.capo:]):
             if fret_num % 3 == 0:  # Draw every 3rd fret for clarity
                 fb_x, fb_y, fb_w, fb_h = self.fretboard_region
                 cv2.line(
@@ -401,7 +407,3 @@ class FingerMapper:
                     )
         
         return annotated
-
-
-# Import cv2 here since we use it in draw methods
-import cv2

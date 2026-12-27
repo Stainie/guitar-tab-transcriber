@@ -6,32 +6,32 @@ says which notes, the hand says where on the neck. Free for users. This reposito
 **Now:** working towards a proof of concept on one computer: video in, plus number of strings, tuning and capo; the same video
 with its tab out. No website, accounts or editor yet. What gets built and in which order: [`kitty-specs/README.md`](kitty-specs/README.md).
 
-## State of the code (2026-12-27)
+## State of the code (2026-12-28)
 
-An early prototype made of heuristics. Nothing in it is trained, and no accuracy has ever been measured. `main.py` fails on every
-input, the pitch detector hears one note at a time, and the video part adds noise. Details with line numbers:
+`main.py` works: video or audio in, text tab and note file out. It hears one note at a time (CREPE); no accuracy has ever been
+measured. `--video` is experimental, off by default, and adds wrong notes. Details:
 [mission 1](kitty-specs/foundation-note-format-01MAWMFW/spec.md). Don't build on `src/video` and `src/fusion` or tune their
-thresholds: missions 6 to 8 replace them.
+thresholds (`config/`): missions 6 to 8 replace them and the pitch detector.
 
-| Path                | What it is                                                                 |
-| ------------------- | -------------------------------------------------------------------------- |
-| `src/audio`         | Audio from a file, pitch (CREPE), note onsets (librosa)                     |
-| `src/video`         | Frames, hands (MediaPipe), fretboard and strings (OpenCV)                   |
-| `src/fusion`        | Combines both with fixed weights                                            |
-| `src/transcription` | Pitch to string and fret, text tab                                          |
-| `src/pipeline.py`   | Runs it all; `TranscriptionPipeline(mode='audio' / 'video' / 'multimodal')`  |
-| `config/`           | Tuning and thresholds                                                       |
-| `test_*.py`, `debug_fusion.py`, `diagnose_mapping.py`, `verify_accuracy.py` | Scripts for one demo clip, not tests |
-| `data/`, `venv/`    | Not in git. Three demo clips, about 20 seconds in total                      |
+| Path | What it is |
+| --- | --- |
+| `src/notes` | Instrument profile and note file ([format](docs/note-format.md)) |
+| `src/audio` | Sound (ffmpeg), pitch (CREPE), note onsets (librosa) |
+| `src/video`, `src/fusion` | Hands (MediaPipe), fretboard (OpenCV), fixed weights |
+| `src/transcription` | Pitch to string and fret, text tab |
+| `src/pipeline.py` | Runs it all; `TranscriptionPipeline(profile, use_video=False)` |
+| `data_registry/` | Models and datasets with their licences |
+| `data/`, `venv/` | Not in git. Three demo clips, about 20 seconds in total |
 
 ## Commands
 
 ```bash
-python3 -m venv venv && venv/bin/pip install -r requirements.txt -c constraints.txt   # Python 3.10, about 3 GB; needs ffmpeg
-venv/bin/python -m pytest -q                                         # the light tests, a second
-H=.claude/skills/tab-develop/scripts/heavy.sh                        # one heavy job at a time on this machine
-$H venv/bin/python -m pytest -q -m heavy                             # the tests that load TensorFlow and MediaPipe
-$H venv/bin/python test_fusion_phase3.py data/input/<clip>.mp4       # the pipeline that does run today
+python3 -m venv venv && PIP_CONSTRAINT=constraints.txt PIP_BUILD_CONSTRAINT=constraints.txt \
+  venv/bin/pip install -r requirements.txt -r requirements-dev.txt   # Python 3.10, about 3 GB; needs ffmpeg
+venv/bin/python -m pytest -q                       # the light tests
+H=.claude/skills/tab-develop/scripts/heavy.sh      # one heavy job at a time on this machine
+$H venv/bin/python -m pytest -q -m heavy           # the tests with TensorFlow and MediaPipe
+$H venv/bin/python main.py data/input/<clip>.mp4   # see --help
 ```
 
 GitHub Actions ([`ci.yml`](.github/workflows/ci.yml)) runs both kinds of test, the linters and a check for files that don't belong in a

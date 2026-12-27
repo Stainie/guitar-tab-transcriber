@@ -1,80 +1,26 @@
-"""
-Audio extraction from video/audio files
-"""
+"""The sound of a file as samples, decoded by ffmpeg."""
 import numpy as np
-import librosa
-from pathlib import Path
-from pydub import AudioSegment
-import tempfile
-import os
+
+from src.media import as_input, run
+
+RATE = 22050
 
 
 class AudioExtractor:
-    """Extract and preprocess audio from various file formats"""
-    
-    def __init__(self, target_sr=22050):
+    def extract(self, path, info):
+        """(samples, rate): mono float32, loudest sample at 1. Sample 0 is second 0 of the file.
+
+        Where the sound starts later than the file, or has a hole, there is silence.
         """
-        Args:
-            target_sr: Target sample rate for audio processing
-        """
-        self.target_sr = target_sr
-    
-    def extract(self, file_path: Path) -> tuple[np.ndarray, int]:
-        """
-        Extract audio from file (works with both audio and video files)
-        
-        Args:
-            file_path: Path to audio or video file
-            
-        Returns:
-            Tuple of (audio_data, sample_rate)
-        """
-        file_path = Path(file_path)
-        
-        try:
-            # First try librosa directly for audio files
-            audio, sr = librosa.load(str(file_path), sr=self.target_sr, mono=True)
-            
-            # Normalize audio
-            audio = librosa.util.normalize(audio)
-            
-            return audio, sr
-            
-        except Exception as e:
-            # If librosa fails (e.g., for video files), use pydub with ffmpeg
-            try:
-                print(f"Librosa failed, trying pydub with ffmpeg for {file_path}...")
-                
-                # Load the video/audio file with pydub
-                if file_path.suffix.lower() in ['.mp4', '.avi', '.mov', '.mkv']:
-                    # For video files
-                    audio_segment = AudioSegment.from_file(str(file_path), format=file_path.suffix[1:])
-                else:
-                    # For audio files
-                    audio_segment = AudioSegment.from_file(str(file_path))
-                
-                # Convert to mono
-                if audio_segment.channels > 1:
-                    audio_segment = audio_segment.set_channels(1)
-                
-                # Export to temporary WAV file that librosa can read
-                with tempfile.NamedTemporaryFile(suffix='.wav', delete=False) as temp_wav:
-                    temp_path = temp_wav.name
-                    audio_segment.export(temp_path, format='wav')
-                
-                try:
-                    # Load with librosa
-                    audio, sr = librosa.load(temp_path, sr=self.target_sr, mono=True)
-                    
-                    # Normalize audio
-                    audio = librosa.util.normalize(audio)
-                    
-                    return audio, sr
-                    
-                finally:
-                    # Clean up temporary file
-                    if os.path.exists(temp_path):
-                        os.unlink(temp_path)
-                        
-            except Exception as e2:
-                raise RuntimeError(f"Failed to extract audio from {file_path}: {e2}")
+        # The timestamps as they are in the file (-copyts), moved here by the file's own start. Left to itself ffmpeg
+        # counts from the sound's start in some containers, such as MPEG-TS, and a late start is lost.
+        # min_hard_comp: what is off by 20 ms is a hole and gets filled; ffmpeg's own limit of 0.1 s is too much for a tab,
+        # and with 10 ms the trembling times of live recordings would put silence, so false attacks, into the sound.
+        filters = f"asetpts=PTS-({info.start})/TB,aresample={RATE}:async=1:min_hard_comp=0.02:first_pts=0"
+        raw = run("ffmpeg", ["-copyts", "-i", as_input(path), "-map", "0:a:0", "-ac", "1", "-af", filters,
+                             "-f", "f32le", "-"], path)
+        samples = np.frombuffer(raw, dtype="<f4").astype(np.float32)
+        peak = np.abs(samples).max(initial=0)
+        if peak > np.finfo(np.float32).tiny:
+            samples /= peak
+        return samples, RATE

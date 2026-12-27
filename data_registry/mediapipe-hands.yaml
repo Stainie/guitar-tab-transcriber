@@ -1,0 +1,25 @@
+name: mediapipe-hands
+kind: model
+used_for: Finds the hands in the picture. Runs only with --video.
+version: "0.10.21"
+origin: https://github.com/google-ai-edge/mediapipe
+licence: Apache-2.0
+licence_url: https://github.com/google-ai-edge/mediapipe/blob/v0.10.21/LICENSE
+read_on: 2026-12-27
+allows:
+  use: "yes"
+  training: "unknown"
+  published_weights: "unknown"
+  commercial_use: "unknown"
+credit: The MediaPipe authors, Google.
+how_to_get: pip install -r requirements.txt. The models are inside the mediapipe package.
+files:
+  - path: mediapipe/modules/palm_detection/palm_detection_full.tflite
+    sha256: 1b14e9422c6ad006cde6581a46c8b90dd573c07ab7f3934b5589e7cea3f89a54
+  - path: mediapipe/modules/hand_landmark/hand_landmark_full.tflite
+    sha256: 11c272b891e1a99ab034208e23937a8008388cf11ed2a9d776ed3d01d0ba00e3
+  - path: mediapipe/modules/hand_landmark/handedness.txt
+    sha256: 3b82f0246870fec456c8632d455a4e1d5648d2836a7a513a271781144f525916
+remarks: >-
+  Apache-2.0 is the licence of the repository and of the package. The licence on the model card of the hand model was
+  not found, hence the unknowns. Find it before these models do more than run.

@@ -1,7 +1,7 @@
 # Foundation: a working command, an instrument profile and one note format
 
 **Mission:** foundation-note-format-01MAWMFW
-**Status:** Spec agreed 2026-12-27, not planned
+**Status:** Spec agreed 2026-12-27, built 2026-12-28
 **Created:** 2026-12-27
 **Depends on:** nothing. **Blocks:** every other mission.
 

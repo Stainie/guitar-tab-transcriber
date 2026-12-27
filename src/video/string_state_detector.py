@@ -5,17 +5,19 @@ import numpy as np
 import cv2
 from typing import List, Dict, Optional, Tuple
 from collections import deque
-from config.guitar_config import NUM_STRINGS
+from src.video.labels import string_labels
 
 
 class StringStateDetector:
     """Detect which strings are actively being played"""
     
-    def __init__(self, history_length=5):
+    def __init__(self, profile, history_length=5):
         """
         Args:
+            profile: The instrument, an InstrumentProfile
             history_length: Number of frames to track for motion detection
         """
+        self.profile = profile
         self.history_length = history_length
         self.picking_hand_history = deque(maxlen=history_length)
         self.string_activation_history = deque(maxlen=history_length)
@@ -316,11 +318,10 @@ class StringStateDetector:
                 # Open string being played
                 note_events.append({
                     'string': string_idx,
-                    'fret': 0,  # Open string
+                    'fret': 0,  # Open string, from the capo as every fret here
                     'finger': None,
                     'played': True,
-                    'strumming': string_activity.get('strumming', False),
-                    'confidence': 0.7
+                    'strumming': string_activity.get('strumming', False)
                 })
         
         # Case 2: No picking detected, but we have fretted positions
@@ -334,8 +335,6 @@ class StringStateDetector:
                 # Lower confidence since we didn't see picking
                 fretted_note['confidence'] = note.get('confidence', 0.5) * 0.6
                 note_events.append(fretted_note)
-        
-        return note_events
         
         return note_events
     
@@ -383,7 +382,8 @@ class StringStateDetector:
         # Add text overlay
         if active_strings:
             text = f"Strumming" if string_activity['strumming'] else f"Picking"
-            text += f": Strings {[s+1 for s in active_strings]}"
+            labels = string_labels(self.profile)
+            text += f": Strings {', '.join(labels[s] for s in active_strings if s < len(labels))}"
             
             cv2.putText(
                 annotated,

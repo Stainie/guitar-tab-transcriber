@@ -8,7 +8,7 @@ the same video back with the right tab running along.
 
 | Wave | # | Mission | Delivers | Needs | Gate | State |
 | ---- | - | ------- | -------- | ----- | ---- | ----- |
-| 1 | 1 | [foundation-note-format](foundation-note-format-01MAWMFW/spec.md) | A command that works, instrument profile, one note format, tests | – | – | Agreed |
+| 1 | 1 | [foundation-note-format](foundation-note-format-01MAWMFW/spec.md) | A command that works, instrument profile, one note format, tests | – | – | Merged |
 | 2 | 2 | [accuracy-benchmark](accuracy-benchmark-01MAWMFX/spec.md) | Honest scores on public data, with baselines | 1 | – | Agreed |
 | 2 | 3 | [training-data](training-data-01MAWMFY/spec.md) | The learning database: existing videos and sound with their tabs | 1 | maybe A | Agreed |
 | 2 | 4 | [tab-player-overlay](tab-player-overlay-01MAWMG1/spec.md) | The tab running along with the video; Guitar Pro export | 1 | – | Agreed |

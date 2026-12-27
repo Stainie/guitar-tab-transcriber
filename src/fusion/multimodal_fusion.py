@@ -1,97 +1,60 @@
 """
 Multimodal fusion - combine audio and video predictions - Phase 3.2 & 3.3
 """
-import numpy as np
 from typing import List, Dict, Optional, Tuple
 from src.fusion.confidence_scorer import ConfidenceScorer
-from config.guitar_config import STANDARD_TUNING, NUM_FRETS
 
 
 class MultimodalFusion:
-    """Fuse audio and video predictions intelligently"""
+    """Fuse audio and video predictions intelligently
+    
+    Notes are dictionaries with time, string and fret (from the capo); audio notes have a pitch (MIDI), and what else
+    is known about them under 'heard', which stays with every note that an audio note went into.
+    """
     
     def __init__(self, 
+                 profile,
                  audio_weight=0.4,
                  video_weight=0.6,
                  mode='balanced'):
         """
         Args:
+            profile: The instrument, an InstrumentProfile
             audio_weight: Weight for audio predictions (0-1)
             video_weight: Weight for video predictions (0-1)
             mode: 'strict', 'balanced', or 'permissive'
         """
+        self.profile = profile
         self.audio_weight = audio_weight
         self.video_weight = video_weight
         self.mode = mode
-        self.confidence_scorer = ConfidenceScorer()
+        self.confidence_scorer = ConfidenceScorer(profile)
         
         # Timing tolerance for matching audio/video events (seconds)
         self.time_tolerance = 0.20 if mode == 'permissive' else 0.15
         
         # Confidence thresholds based on mode
         self._set_thresholds(mode)
-        
-        # Build string frequency reference
-        self._build_string_frequencies()
     
-    def _build_string_frequencies(self):
-        """Build open string frequency lookup"""
-        note_offsets = {
-            'C': -9, 'C#': -8, 'D': -7, 'D#': -6,
-            'E': -5, 'F': -4, 'F#': -3, 'G': -2,
-            'G#': -1, 'A': 0, 'A#': 1, 'B': 2
-        }
-        a4_freq = 440.0
-        
-        self.open_string_freqs = []
-        for note, octave in STANDARD_TUNING:
-            semitones = note_offsets[note] + (octave - 4) * 12
-            freq = a4_freq * (2 ** (semitones / 12))
-            self.open_string_freqs.append(freq)
-    
-    def _find_fret_for_frequency_on_string(self, frequency: float, string: int, 
-                                           tolerance_cents: float = 50) -> Optional[int]:
+    def _find_fret_for_pitch_on_string(self, pitch: int, string: int) -> Optional[int]:
         """
-        Given a frequency and a string, find what fret would produce that frequency.
+        Given a pitch and a string, find what fret would produce that pitch.
         
         This is used when video tells us which string is being played, and we use
         audio to determine the exact fret.
         
         Args:
-            frequency: Detected audio frequency in Hz
-            string: String index (0-5)
-            tolerance_cents: Maximum cents deviation to accept
+            pitch: Detected audio pitch, a MIDI number
+            string: String index, 0 for the lowest string
             
         Returns:
             Fret number or None if no valid fret found
         """
-        if string >= len(self.open_string_freqs) or frequency <= 0:
-            return None
-        
-        open_freq = self.open_string_freqs[string]
-        
         # Try different octave interpretations
-        for freq_mult in [1, 0.5, 2, 0.25]:  # Original, octave down, octave up, 2 octaves down
-            test_freq = frequency * freq_mult
-            
-            if test_freq < open_freq * 0.9:  # Below open string
-                continue
-            
-            # Calculate what fret this would be
-            ratio = test_freq / open_freq
-            if ratio <= 0:
-                continue
-            
-            fret = 12 * np.log2(ratio)
-            rounded_fret = round(fret)
-            
-            if 0 <= rounded_fret <= NUM_FRETS:
-                # Verify the frequency match
-                actual_freq = open_freq * (2 ** (rounded_fret / 12))
-                cents_diff = abs(1200 * np.log2(test_freq / actual_freq))
-                
-                if cents_diff <= tolerance_cents:
-                    return rounded_fret
+        for shift in [0, -12, 12, -24]:  # Original, octave down, octave up, 2 octaves down
+            for position in self.profile.positions(pitch + shift):
+                if position.string == string:
+                    return position.fret
         
         return None
     
@@ -147,6 +110,7 @@ class MultimodalFusion:
                 audio_context, video_context
             )
             if fused_note:
+                fused_note['heard'] = audio_note.get('heard')
                 fused_notes.append(fused_note)
         
         # Process unmatched audio notes (no video confirmation)
@@ -241,7 +205,7 @@ class MultimodalFusion:
         Fuse a matched audio-video note pair
         
         Key insight: When video clearly shows which string is being played,
-        trust that string assignment and find the correct fret for the audio frequency.
+        trust that string assignment and find the correct fret for the audio pitch.
         
         Returns:
             Fused note or None if conflict cannot be resolved
@@ -261,12 +225,10 @@ class MultimodalFusion:
         
         # Case 2: Video shows a finger position - use video's string, find matching fret
         video_string = video_note.get('string')
-        video_fret = video_note.get('fret')
-        audio_freq = audio_note.get('frequency', 0)
         
-        if video_string is not None and audio_freq > 0:
-            # Check if the audio frequency could be played on the video string
-            best_fret = self._find_fret_for_frequency_on_string(audio_freq, video_string)
+        if video_string is not None:
+            # Check if the audio pitch could be played on the video string
+            best_fret = self._find_fret_for_pitch_on_string(audio_note['pitch'], video_string)
             
             if best_fret is not None:
                 # Video shows the string, audio gives us the pitch -> combine them
@@ -274,7 +236,7 @@ class MultimodalFusion:
                 fused['time'] = audio_note.get('time', video_note.get('time', 0))
                 fused['string'] = video_string
                 fused['fret'] = best_fret
-                fused['frequency'] = audio_freq
+                fused['pitch'] = audio_note['pitch']
                 fused['source'] = 'video_corrected'
                 fused['confidence'] = (audio_conf + video_conf) / 2 * 1.3  # Corroboration boost
                 fused['audio_original_string'] = audio_note.get('string')
@@ -286,14 +248,14 @@ class MultimodalFusion:
                 
                 return fused
         
-        # Case 3: Octave error (common in pitch detection) - 1200 cents = 1 octave
-        if comparison['frequency_diff_cents'] > 1100 and comparison['frequency_diff_cents'] < 1300:
+        # Case 3: Octave error (common in pitch detection)
+        if comparison['pitch_difference'] == 12:
             return self._resolve_octave_error(
                 audio_note, video_note, audio_conf, video_conf
             )
         
-        # Case 4: Close frequency but different position (alternate fingering)
-        if comparison['frequency_diff_cents'] < 100:
+        # Case 4: Same pitch but different position (alternate fingering)
+        if comparison['pitch_difference'] == 0:
             # Same note, different position - trust video for position
             return self._resolve_position_conflict(
                 audio_note, video_note, audio_conf, video_conf
@@ -353,7 +315,7 @@ class MultimodalFusion:
             'time': video_note.get('time', video_note.get('timestamp', audio_note.get('time', 0))),
             'string': video_note.get('string', audio_note.get('string')),
             'fret': video_note.get('fret', audio_note.get('fret')),
-            'frequency': audio_note.get('frequency'),
+            'pitch': audio_note['pitch'],
             'confidence': final_confidence,
             'source': 'fused',
             'audio_confidence': audio_conf,
@@ -384,7 +346,6 @@ class MultimodalFusion:
         note['time'] = audio_note.get('time', video_note.get('time', video_note.get('timestamp', 0)))
         note['confidence'] = (video_conf * self.video_weight * 1.2)  # Boost for catching error
         note['source'] = 'octave_corrected'
-        note['audio_frequency_raw'] = audio_note.get('frequency')
         note['correction'] = 'octave_error_fixed'
         
         if 'duration' in audio_note:
@@ -401,8 +362,8 @@ class MultimodalFusion:
         # Same pitch, trust video for exact position
         note = video_note.copy()
         note['time'] = audio_note.get('time', video_note.get('time', video_note.get('timestamp', 0)))
-        note['frequency'] = audio_note.get('frequency')  # Use measured frequency
         note['confidence'] = (audio_conf * self.audio_weight + video_conf * self.video_weight)
+        note['pitch'] = audio_note['pitch']
         note['source'] = 'position_corrected'
         note['alternate_fingering'] = True
         
@@ -441,60 +402,3 @@ class MultimodalFusion:
         note['conflict_resolved'] = True
         
         return note
-    
-    def get_fusion_stats(self, fused_notes: List[Dict]) -> Dict:
-        """Get statistics about the fusion process"""
-        if not fused_notes:
-            return {}
-        
-        sources = {}
-        for note in fused_notes:
-            source = note.get('source', 'unknown')
-            sources[source] = sources.get(source, 0) + 1
-        
-        avg_confidence = np.mean([n.get('confidence', 0) for n in fused_notes])
-        
-        # Count corrections (from various sources)
-        corrections = sum(1 for n in fused_notes if any([
-            n.get('correction_applied'),
-            n.get('octave_corrected'),
-            n.get('position_optimized'),
-            'corrected' in n.get('source', '')
-        ]))
-        
-        conflicts = sum(1 for n in fused_notes if n.get('conflict_resolved', False))
-        
-        # String distribution
-        string_counts = {i: 0 for i in range(6)}
-        for note in fused_notes:
-            s = note.get('string', 0)
-            if 0 <= s <= 5:
-                string_counts[s] += 1
-        
-        # Fret distribution
-        fret_ranges = {
-            'open_position (0-4)': 0,
-            'middle (5-9)': 0,
-            'upper (10-15)': 0,
-            'high (16+)': 0
-        }
-        for note in fused_notes:
-            f = note.get('fret', 0)
-            if f <= 4:
-                fret_ranges['open_position (0-4)'] += 1
-            elif f <= 9:
-                fret_ranges['middle (5-9)'] += 1
-            elif f <= 15:
-                fret_ranges['upper (10-15)'] += 1
-            else:
-                fret_ranges['high (16+)'] += 1
-        
-        return {
-            'total_notes': len(fused_notes),
-            'source_distribution': sources,
-            'average_confidence': avg_confidence,
-            'corrections_made': corrections,
-            'conflicts_resolved': conflicts,
-            'string_distribution': string_counts,
-            'fret_distribution': fret_ranges
-        }

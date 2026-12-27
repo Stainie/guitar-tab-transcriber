@@ -9,6 +9,7 @@ pytestmark = pytest.mark.heavy
 
 def test_audio_file_becomes_a_tab(tmp_path):
     from src.pipeline import TranscriptionPipeline
+    from src.transcription.tab_generator import render_tab
 
     # Two plucked notes, A2 and D3, with a short silence in front.
     rate = 22050
@@ -22,11 +23,12 @@ def test_audio_file_becomes_a_tab(tmp_path):
         f.setframerate(rate)
         f.writeframes((sound / abs(sound).max() * 32000).astype("<i2").tobytes())
 
-    result = TranscriptionPipeline(mode="audio").process(path)
+    result = TranscriptionPipeline().process(path)
 
-    pitches = {round(69 + 12 * np.log2(n["frequency"] / 440)) for n in result["audio_notes"]}
-    assert {45, 50} <= pitches
-    assert "E|" in result["tab"]
+    assert {45, 50} <= {note.pitch for note in result.notes}
+    tab = render_tab(result)
+    # A2 and D3 are the open strings A and D
+    assert all(any(line.startswith(f"{name}|") and "0" in line for line in tab.splitlines()) for name in "AD")
 
 
 def test_hand_tracker_runs_on_a_picture():

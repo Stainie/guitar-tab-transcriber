@@ -1,14 +1,12 @@
-# The exact versions that are known to work together (Python 3.10). Without them requirements.txt picks the newest of
-# everything. Use:  pip install -r requirements.txt -c constraints.txt
+# The exact versions that are known to work together (Python 3.10). requirements.txt and requirements-dev.txt read this
+# file themselves. It is also what a newer pip must be told to build crepe with, see README.md.
 absl-py==2.3.1
 astunparse==1.6.3
 attrs==25.4.0
-aubio==0.4.9
 audioread==3.0.1
 cachetools==6.2.0
 certifi==2025.10.5
 cffi==2.0.0
-chardet==5.2.0
 charset-normalizer==3.4.3
 contourpy==1.3.2
 crepe==0.0.13
@@ -30,7 +28,6 @@ iniconfig==2.1.0
 jax==0.4.34
 jaxlib==0.4.34
 joblib==1.5.2
-jsonpickle==4.1.1
 keras==2.15.0
 kiwisolver==1.4.9
 lazy_loader==0.4
@@ -42,15 +39,13 @@ MarkupSafe==3.0.3
 matplotlib==3.10.6
 mediapipe==0.10.21
 ml-dtypes==0.3.2
-more-itertools==10.8.0
 msgpack==1.1.1
-music21==9.1.0
-networkx==3.4.2
 numba==0.62.1
 numpy==1.26.4
 oauthlib==3.3.1
 opencv-contrib-python==4.11.0.86
 opencv-python==4.11.0.86
+opencv-python-headless==4.11.0.86
 opt_einsum==3.4.0
 packaging==25.0
 pillow==11.3.0
@@ -61,16 +56,15 @@ protobuf==4.25.8
 pyasn1==0.6.1
 pyasn1_modules==0.4.2
 pycparser==2.23
-pydub==0.25.1
 Pygments==2.19.2
 pyparsing==3.2.5
 pytest==8.4.2
 python-dateutil==2.9.0.post0
+PyYAML==6.0.3
 requests==2.32.5
 requests-oauthlib==2.0.0
 resampy==0.2.2
 rsa==4.9.1
-scikit-image==0.25.2
 scikit-learn==1.7.2
 scipy==1.15.3
 sentencepiece==0.2.1
@@ -85,11 +79,9 @@ tensorflow-estimator==2.15.0
 tensorflow-io-gcs-filesystem==0.37.1
 termcolor==3.1.0
 threadpoolctl==3.6.0
-tifffile==2025.5.10
 tomli==2.2.1
 typing_extensions==4.15.0
 urllib3==2.5.0
-webcolors==24.11.1
 Werkzeug==3.1.3
 wrapt==1.14.2
 # Not in pip freeze. librosa 0.10.1 imports pkg_resources, which newer setuptools no longer has.
